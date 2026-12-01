@@ -34,6 +34,7 @@
     <div class="card-score">
       <div class="score-num" id="score-num">—</div>
       <div class="score-class" id="score-class"></div>
+      <p class="score-kind">Environmental site-risk screening score — not a universal land-safety rating</p>
     </div>
     <div class="circuit">
       <div class="circuit-row">
@@ -41,6 +42,12 @@
         <div class="circuit-ex" id="mode-tag">—</div>
       </div>
       <p id="eval-note"></p>
+      <div class="id-block">
+        <div>plotId <code id="plot-id">—</code></div>
+        <div>sourcesHash <code id="sources-hash">—</code></div>
+        <div>circuit <code id="circuit-version">—</code></div>
+      </div>
+      <pre class="sources-json" id="sources-json"></pre>
     </div>
     <p class="place-note" style="margin-top:18px">Fetching and binning happen off-chain. Only the scoring function is intended to run as a TapeOut circuit. This is not a survey, legal opinion, or insurance rating. See the <a href="disclaimer.html">disclaimer</a>.</p>
   </article>
@@ -52,8 +59,8 @@
           <h2 style="margin:0">Lock a demo deposit</h2>
           <span class="mode-pill" data-escrow-mode>Mock</span>
         </div>
-        <p class="place-note">A small native-OKB deposit is locked against this plot’s packed bins and a maximum class. <code>claim()</code> reads TapeOut <code>eval()</code> as a view, then pays: class at or under the cap goes to the beneficiary; above the cap, or after the deadline, the depositor is refunded. This is a demo, not a legal escrow or an insurance product.</p>
-        <p class="place-note" id="escrow-context">Score a place to bind a deposit to packed bins.</p>
+        <p class="place-note">A small native-OKB deposit is locked against this plot’s packed bins, plotId, sourcesHash and a maximum class. Those bindings cannot be changed after lock. <code>claim()</code> reads TapeOut <code>eval()</code> as a view, then pays: class at or under the cap goes to the beneficiary; above the cap, or after the deadline, the depositor is refunded. This is a demo, not a legal escrow or an insurance product.</p>
+        <p class="place-note" id="escrow-context">Score a place to bind a deposit to packed bins, plotId and sourcesHash.</p>
         <div class="wallet-row">
           <button type="button" class="btn-sm" id="btn-escrow-connect">Connect wallet</button>
           <span class="addr" id="escrow-wallet"></span>
@@ -84,6 +91,7 @@
   </footer>
   <script src="js/circuit.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/plotid.js"></script>
   <script src="js/escrow.js"></script>
   <script src="js/certificate.js"></script>
 </body>

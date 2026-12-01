@@ -56,8 +56,31 @@
     document.getElementById("input-hex").textContent = data.inputHex || "—";
     document.getElementById("mode-tag").textContent = data.mode === "onchain" ? "On-chain" : "Local mock";
     document.getElementById("eval-note").textContent = data.mode === "onchain"
-      ? "Scored by a TapeOut eval() on X Layer."
-      : "Scored by the published JavaScript reference model. No circuit ID has been taped out yet.";
+      ? "Environmental site-risk screening score from a TapeOut eval() on X Layer. Not a universal land-safety rating."
+      : "Environmental site-risk screening score from the published JavaScript reference model. Not a universal land-safety rating. No circuit ID has been taped out yet.";
+    let ids = null;
+    if (data.plotId && data.sourcesHash) {
+      ids = {
+        plotId: data.plotId,
+        sourcesHash: data.sourcesHash,
+        sourcesJson: data.sourcesJson || "",
+        circuitVersion: data.circuitVersion || "plotpass-score.v1",
+        latE6: data.latE6,
+        lngE6: data.lngE6
+      };
+    } else if (window.PlotPass && PlotPass.hash && data.lat != null && data.lon != null) {
+      ids = PlotPass.hash.idsFromCheck(data);
+    }
+    if (ids) {
+      const plotEl = document.getElementById("plot-id");
+      const hashEl = document.getElementById("sources-hash");
+      const verEl = document.getElementById("circuit-version");
+      const jsonEl = document.getElementById("sources-json");
+      if (plotEl) plotEl.textContent = ids.plotId;
+      if (hashEl) hashEl.textContent = ids.sourcesHash;
+      if (verEl) verEl.textContent = ids.circuitVersion || "plotpass-score.v1";
+      if (jsonEl) jsonEl.textContent = ids.sourcesJson || "";
+    }
     document.title = (data.place || "Plot") + " — PlotPass certificate";
     if (window.PlotPass && PlotPass.escrow) {
       PlotPass.escrow.bind();
@@ -67,7 +90,15 @@
           score: data.score,
           klass: data.klass,
           label: data.label,
-          place: data.place || "Selected point"
+          place: data.place || "Selected point",
+          plotId: ids ? ids.plotId : "",
+          sourcesHash: ids ? ids.sourcesHash : "",
+          sourcesJson: ids ? ids.sourcesJson : "",
+          circuitVersion: ids ? ids.circuitVersion : "plotpass-score.v1",
+          latE6: ids ? ids.latE6 : 0,
+          lngE6: ids ? ids.lngE6 : 0,
+          lat: data.lat,
+          lon: data.lon
         });
       }
     }

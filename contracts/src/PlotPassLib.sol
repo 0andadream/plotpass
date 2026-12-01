@@ -45,4 +45,16 @@ library PlotPassLib {
         out = new bytes(1);
         out[0] = bytes1(b);
     }
+
+    function plotIdFromCoords(int32 latE6, int32 lngE6) internal pure returns (bytes32) {
+        return keccak256(abi.encode(latE6, lngE6));
+    }
+
+    function plotIdFromParcel(string memory parcelRef) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked("parcel:", parcelRef));
+    }
+
+    function sourcesHash(string memory sourcesJson) internal pure returns (bytes32) {
+        return keccak256(bytes(sourcesJson));
+    }
 }

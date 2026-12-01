@@ -1067,3 +1067,34 @@ img { display: block; max-width: 100%; }
   .pitch-grid { grid-template-columns: 1fr; gap: 16px; }
   .pitch h2 { font-size: 28px; }
 }
+
+.score-kind {
+  margin: 6px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.id-block {
+  margin-top: 12px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+.id-block div { margin: 4px 0; }
+.id-block code {
+  font-family: inherit;
+  color: var(--ink);
+  font-size: 11px;
+}
+.sources-json {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--hair);
+  background: var(--paper-lift);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink-soft);
+}

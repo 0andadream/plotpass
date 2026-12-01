@@ -20,17 +20,42 @@ contract PlotPassEscrowTest is Test {
 
     // Palisades: slope 2, rain 0, soil 1, water 2, disturbed 1 → packed 0x192 → bytes 0x9201, score 9 class 2 High
     bytes internal palisades = hex"9201";
-    // Awka western ridge: slope 3, rain 3, soil 2, water 0, disturbed 0 → 0x2f → bytes 0x2f00? 0x2f is 8 bits, bit 8 is 0 so 0x2f or 0x2f00
-    // 3 | (3<<2) | (2<<4) | (0<<6) | (0<<8) = 3+12+32 = 47 = 0x2f
+    // Awka western ridge: slope 3, rain 3, soil 2, water 0, disturbed 0 → 0x2f
     bytes internal awka = hex"2f00";
+
+    int32 internal constant PAL_LAT = 34_045_000;
+    int32 internal constant PAL_LNG = -118_532_500;
+    int32 internal constant AWKA_LAT = 6_167_920;
+    int32 internal constant AWKA_LNG = 7_016_800;
+
+    bytes32 internal palPlot;
+    bytes32 internal palSources;
+    bytes32 internal awkaPlot;
+    bytes32 internal awkaSources;
+
+    string internal constant VERSION = "plotpass-score.v1";
+    string internal constant PAL_SOURCES_JSON =
+        '{"slope":{"source":"Open-Meteo Elevation (Copernicus GLO-90)","collected":"2026-12-01"},"rain":{"source":"Open-Meteo Archive, calendar year 2025","collected":"2025"},"soil":{"source":"SoilGrids 0-5 cm (ISRIC WMS)","collected":"2026-12-01"},"water":{"source":"OpenStreetMap","collected":"2026-12-01"}}';
 
     function setUp() public {
         proc = new MockProcessor();
-        escrow = new PlotPassEscrow(address(proc), 7);
-        cert = new PlotPassCertificate(address(proc), 7);
+        cert = new PlotPassCertificate(address(proc), 7, VERSION);
+        escrow = new PlotPassEscrow(address(proc), 7, address(cert));
         token = new MockERC20();
         vm.deal(alice, 100 ether);
         token.mint(alice, 1_000 ether);
+        palPlot = PlotPassLib.plotIdFromCoords(PAL_LAT, PAL_LNG);
+        palSources = PlotPassLib.sourcesHash(PAL_SOURCES_JSON);
+        awkaPlot = PlotPassLib.plotIdFromCoords(AWKA_LAT, AWKA_LNG);
+        awkaSources = keccak256("awka-sources-v1");
+    }
+
+    function _lock(address from, address ben, bytes memory bins, uint8 cap, bytes32 plot, bytes32 sources, uint256 value)
+        internal
+        returns (uint256 id)
+    {
+        vm.prank(from);
+        id = escrow.lock{value: value}(ben, bins, cap, uint64(block.timestamp + 1 days), address(0), 0, plot, sources);
     }
 
     function testReferenceMatchesKnownPresets() public pure {
@@ -60,22 +85,19 @@ contract PlotPassEscrowTest is Test {
     }
 
     function testLockNativeAndClaimReleaseWhenClassAtOrUnderCap() public {
-        vm.prank(alice);
-        uint256 id = escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0);
+        uint256 id = _lock(alice, bob, palisades, 2, palPlot, palSources, 1 ether);
         assertEq(address(escrow).balance, 1 ether);
         uint256 bobBefore = bob.balance;
         escrow.claim(id);
         assertEq(bob.balance, bobBefore + 1 ether);
         assertEq(address(escrow).balance, 0);
-        (,,,,,,, bool settled) = escrow.deposits(id);
+        (,,,,,,, bool settled,,) = escrow.deposits(id);
         assertTrue(settled);
     }
 
     function testLockNativeAndClaimRefundWhenClassAboveCap() public {
-        // Palisades is High (2). Moderate cap is 1 → refund alice
         uint256 aliceBefore = alice.balance;
-        vm.prank(alice);
-        uint256 id = escrow.lock{value: 2 ether}(bob, palisades, 1, uint64(block.timestamp + 1 days), address(0), 0);
+        uint256 id = _lock(alice, bob, palisades, 1, palPlot, palSources, 2 ether);
         assertEq(alice.balance, aliceBefore - 2 ether);
         escrow.claim(id);
         assertEq(alice.balance, aliceBefore);
@@ -83,8 +105,7 @@ contract PlotPassEscrowTest is Test {
     }
 
     function testClaimAfterDeadlineRefundsEvenIfClassWouldRelease() public {
-        vm.prank(alice);
-        uint256 id = escrow.lock{value: 1 ether}(bob, palisades, 3, uint64(block.timestamp + 1 days), address(0), 0);
+        uint256 id = _lock(alice, bob, palisades, 3, palPlot, palSources, 1 ether);
         vm.warp(block.timestamp + 1 days + 1);
         uint256 aliceBefore = alice.balance;
         escrow.claim(id);
@@ -93,8 +114,7 @@ contract PlotPassEscrowTest is Test {
     }
 
     function testCannotClaimTwice() public {
-        vm.prank(alice);
-        uint256 id = escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0);
+        uint256 id = _lock(alice, bob, palisades, 2, palPlot, palSources, 1 ether);
         escrow.claim(id);
         vm.expectRevert(PlotPassEscrow.AlreadySettled.selector);
         escrow.claim(id);
@@ -103,7 +123,7 @@ contract PlotPassEscrowTest is Test {
     function testLockERC20AndClaim() public {
         vm.startPrank(alice);
         token.approve(address(escrow), 10 ether);
-        uint256 id = escrow.lock(bob, palisades, 2, uint64(block.timestamp + 1 days), address(token), 10 ether);
+        uint256 id = escrow.lock(bob, palisades, 2, uint64(block.timestamp + 1 days), address(token), 10 ether, palPlot, palSources);
         vm.stopPrank();
         assertEq(token.balanceOf(address(escrow)), 10 ether);
         escrow.claim(id);
@@ -111,55 +131,251 @@ contract PlotPassEscrowTest is Test {
     }
 
     function testLockRevertsWithoutConfig() public {
-        PlotPassEscrow bare = new PlotPassEscrow(address(0), 0);
+        PlotPassEscrow bare = new PlotPassEscrow(address(0), 0, address(0));
         vm.prank(alice);
         vm.expectRevert(PlotPassEscrow.NotConfigured.selector);
-        bare.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0);
+        bare.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0, palPlot, palSources);
     }
 
     function testLockRevertsPastDeadlineAndZeroBeneficiary() public {
         vm.startPrank(alice);
         vm.expectRevert(PlotPassEscrow.BadArgs.selector);
-        escrow.lock{value: 1 ether}(address(0), palisades, 2, uint64(block.timestamp + 1 days), address(0), 0);
+        escrow.lock{value: 1 ether}(address(0), palisades, 2, uint64(block.timestamp + 1 days), address(0), 0, palPlot, palSources);
         vm.expectRevert(PlotPassEscrow.BadArgs.selector);
-        escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp), address(0), 0);
+        escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp), address(0), 0, palPlot, palSources);
         vm.expectRevert(PlotPassEscrow.BadArgs.selector);
-        escrow.lock{value: 1 ether}(bob, palisades, 4, uint64(block.timestamp + 1 days), address(0), 0);
+        escrow.lock{value: 1 ether}(bob, palisades, 4, uint64(block.timestamp + 1 days), address(0), 0, palPlot, palSources);
         vm.stopPrank();
+    }
+
+    function testLockRevertsZeroPlotIdOrSourcesHash() public {
+        vm.startPrank(alice);
+        vm.expectRevert(PlotPassEscrow.BadArgs.selector);
+        escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0, bytes32(0), palSources);
+        vm.expectRevert(PlotPassEscrow.BadArgs.selector);
+        escrow.lock{value: 1 ether}(bob, palisades, 2, uint64(block.timestamp + 1 days), address(0), 0, palPlot, bytes32(0));
+        vm.stopPrank();
+    }
+
+    function testLockBindsPlotIdAndSourcesHash() public {
+        uint256 id = _lock(alice, bob, palisades, 2, palPlot, palSources, 1 ether);
+        (
+            address depositor,
+            address beneficiary,
+            ,
+            uint96 amount,
+            bytes memory bins,
+            uint8 maxClass,
+            ,
+            bool settled,
+            bytes32 plot,
+            bytes32 sources
+        ) = escrow.deposits(id);
+        assertEq(depositor, alice);
+        assertEq(beneficiary, bob);
+        assertEq(amount, 1 ether);
+        assertEq(bins, palisades);
+        assertEq(maxClass, 2);
+        assertFalse(settled);
+        assertEq(plot, palPlot);
+        assertEq(sources, palSources);
+    }
+
+    function testDepositImmutableAfterLockAndClaim() public {
+        uint256 id = _lock(alice, bob, palisades, 2, palPlot, palSources, 1 ether);
+        escrow.claim(id);
+        (
+            address depositor,
+            address beneficiary,
+            ,
+            uint96 amount,
+            bytes memory bins,
+            uint8 maxClass,
+            ,
+            bool settled,
+            bytes32 plot,
+            bytes32 sources
+        ) = escrow.deposits(id);
+        assertEq(depositor, alice);
+        assertEq(beneficiary, bob);
+        assertEq(amount, 1 ether);
+        assertEq(bins, palisades);
+        assertEq(maxClass, 2);
+        assertTrue(settled);
+        assertEq(plot, palPlot);
+        assertEq(sources, palSources);
+        // A second lock is a new id; it cannot rewrite the first deposit's bins, cap, plotId or sourcesHash.
+        uint256 id2 = _lock(alice, bob, awka, 1, awkaPlot, awkaSources, 1 ether);
+        assertEq(id2, id + 1);
+        (, , , , bytes memory binsAgain, uint8 capAgain, , , bytes32 plotAgain, bytes32 sourcesAgain) = escrow.deposits(id);
+        assertEq(binsAgain, palisades);
+        assertEq(capAgain, 2);
+        assertEq(plotAgain, palPlot);
+        assertEq(sourcesAgain, palSources);
+    }
+
+    function testMintCertificateFromDepositUsesBoundIds() public {
+        uint256 id = _lock(alice, bob, palisades, 2, palPlot, palSources, 1 ether);
+        vm.prank(alice);
+        uint256 tokenId = escrow.mintCertificate(id, alice, PAL_LAT, PAL_LNG, VERSION);
+        PlotPassCertificate.Verification memory v = cert.verify(tokenId);
+        assertEq(v.tokenOwner, alice);
+        assertEq(v.packedBins, palisades);
+        assertEq(v.plotId, palPlot);
+        assertEq(v.sourcesHash, palSources);
+        assertEq(v.latE6, PAL_LAT);
+        assertEq(v.lngE6, PAL_LNG);
+        assertEq(v.score, 9);
+        assertEq(v.klass, 2);
+        assertEq(v.circuitId, 7);
+        assertEq(v.circuitVersion, VERSION);
+        assertTrue(v.valid);
+        // A stranger cannot mint from this deposit, and cannot substitute bins because mintCertificate reads the deposit.
+        vm.prank(address(0xBAD));
+        vm.expectRevert(PlotPassEscrow.NotAuthorized.selector);
+        escrow.mintCertificate(id, address(0xBAD), PAL_LAT, PAL_LNG, VERSION);
     }
 
     function testReentrancyOnClaimIsBlocked() public {
         ReentrantReceiver recv = new ReentrantReceiver();
-        vm.prank(alice);
-        uint256 id = escrow.lock{value: 1 ether}(address(recv), palisades, 2, uint64(block.timestamp + 1 days), address(0), 0);
+        uint256 id = _lock(alice, address(recv), palisades, 2, palPlot, palSources, 1 ether);
         recv.set(address(escrow), id);
         recv.arm();
         vm.expectRevert(PlotPassEscrow.TransferFailed.selector);
         escrow.claim(id);
     }
 
-    function testMintCertificateStoresEval() public {
+    function testMintCertificateStoresEvalAndVerify() public {
         vm.prank(alice);
-        uint256 tokenId = cert.mint(palisades);
+        uint256 tokenId = cert.mint(palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
         assertEq(cert.ownerOf(tokenId), alice);
-        (uint256 cid, bytes memory bins, uint8 score, uint8 klass) = cert.records(tokenId);
-        assertEq(cid, 7);
-        assertEq(bins, palisades);
-        assertEq(score, 9);
-        assertEq(klass, 2);
+        PlotPassCertificate.Verification memory v = cert.verify(tokenId);
+        assertEq(v.tokenOwner, alice);
+        assertEq(v.issuer, address(this));
+        assertEq(v.circuitId, 7);
+        assertEq(v.circuitVersion, VERSION);
+        assertEq(v.packedBins, palisades);
+        assertEq(v.score, 9);
+        assertEq(v.klass, 2);
+        assertEq(v.plotId, palPlot);
+        assertEq(v.latE6, PAL_LAT);
+        assertEq(v.lngE6, PAL_LNG);
+        assertEq(v.sourcesHash, palSources);
+        assertEq(v.assessedAt, uint64(block.timestamp));
+        assertFalse(v.revoked);
+        assertEq(v.supersededBy, 0);
+        assertTrue(v.valid);
         string memory uri = cert.tokenURI(tokenId);
         assertTrue(bytes(uri).length > 20);
     }
 
+    function testMintRevertsOnZeroPlotOrSources() public {
+        vm.startPrank(alice);
+        vm.expectRevert(PlotPassCertificate.BadArgs.selector);
+        cert.mint(palisades, bytes32(0), PAL_LAT, PAL_LNG, palSources, VERSION);
+        vm.expectRevert(PlotPassCertificate.BadArgs.selector);
+        cert.mint(palisades, palPlot, PAL_LAT, PAL_LNG, bytes32(0), VERSION);
+        vm.expectRevert(PlotPassCertificate.BadArgs.selector);
+        cert.mint("", palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+        vm.stopPrank();
+    }
+
     function testCertificateTransfer() public {
         vm.prank(alice);
-        uint256 tokenId = cert.mint(awka);
+        uint256 tokenId = cert.mint(awka, awkaPlot, AWKA_LAT, AWKA_LNG, awkaSources, VERSION);
         vm.prank(alice);
         cert.transferFrom(alice, bob, tokenId);
         assertEq(cert.ownerOf(tokenId), bob);
-        (,, uint8 score, uint8 klass) = cert.records(tokenId);
-        assertEq(score, 11);
-        assertEq(klass, 2);
+        PlotPassCertificate.Verification memory v = cert.verify(tokenId);
+        assertEq(v.score, 11);
+        assertEq(v.klass, 2);
+        assertEq(v.tokenOwner, bob);
+        assertEq(v.plotId, awkaPlot);
+    }
+
+    function testRevokeOnlyIssuer() public {
+        vm.prank(alice);
+        uint256 tokenId = cert.mint(palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+        vm.prank(alice);
+        vm.expectRevert(PlotPassCertificate.NotOwner.selector);
+        cert.revoke(tokenId);
+        cert.revoke(tokenId);
+        PlotPassCertificate.Verification memory v = cert.verify(tokenId);
+        assertTrue(v.revoked);
+        assertFalse(v.valid);
+        assertEq(v.packedBins, palisades);
+        assertEq(v.plotId, palPlot);
+        assertEq(v.sourcesHash, palSources);
+        assertEq(v.score, 9);
+        vm.expectRevert(PlotPassCertificate.AlreadyRevoked.selector);
+        cert.revoke(tokenId);
+    }
+
+    function testSupersedeOnlyIssuerAndSamePlot() public {
+        vm.prank(alice);
+        uint256 tokenId = cert.mint(palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+        vm.prank(alice);
+        vm.expectRevert(PlotPassCertificate.NotOwner.selector);
+        cert.supersede(tokenId, awka, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+
+        vm.expectRevert(PlotPassCertificate.PlotMismatch.selector);
+        cert.supersede(tokenId, awka, awkaPlot, AWKA_LAT, AWKA_LNG, awkaSources, VERSION);
+
+        uint256 newId = cert.supersede(tokenId, palisades, palPlot, PAL_LAT, PAL_LNG, keccak256("updated-sources"), "plotpass-score.v1-rebake");
+        PlotPassCertificate.Verification memory oldV = cert.verify(tokenId);
+        PlotPassCertificate.Verification memory newV = cert.verify(newId);
+        assertTrue(oldV.revoked);
+        assertEq(oldV.supersededBy, newId);
+        assertFalse(oldV.valid);
+        assertEq(oldV.plotId, palPlot);
+        assertEq(oldV.sourcesHash, palSources);
+        assertEq(newV.tokenOwner, alice);
+        assertTrue(newV.valid);
+        assertEq(newV.plotId, palPlot);
+        assertEq(newV.sourcesHash, keccak256("updated-sources"));
+        assertEq(newV.circuitVersion, "plotpass-score.v1-rebake");
+        assertEq(newV.packedBins, palisades);
+
+        vm.expectRevert(PlotPassCertificate.AlreadyRevoked.selector);
+        cert.supersede(tokenId, palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+    }
+
+    function testRevokeAndSupersedeUnknownToken() public {
+        vm.expectRevert(PlotPassCertificate.UnknownToken.selector);
+        cert.revoke(99);
+        vm.expectRevert(PlotPassCertificate.UnknownToken.selector);
+        cert.supersede(99, palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+        vm.expectRevert(PlotPassCertificate.UnknownToken.selector);
+        cert.verify(99);
+    }
+
+    function testCertificateFieldsImmutableAfterMint() public {
+        vm.warp(1_700_000_000);
+        vm.prank(alice);
+        uint256 tokenId = cert.mint(palisades, palPlot, PAL_LAT, PAL_LNG, palSources, VERSION);
+        PlotPassCertificate.Verification memory before_ = cert.verify(tokenId);
+        cert.revoke(tokenId);
+        PlotPassCertificate.Verification memory after_ = cert.verify(tokenId);
+        assertEq(after_.packedBins, before_.packedBins);
+        assertEq(after_.plotId, before_.plotId);
+        assertEq(after_.sourcesHash, before_.sourcesHash);
+        assertEq(after_.latE6, before_.latE6);
+        assertEq(after_.lngE6, before_.lngE6);
+        assertEq(after_.score, before_.score);
+        assertEq(after_.klass, before_.klass);
+        assertEq(after_.circuitId, before_.circuitId);
+        assertEq(after_.circuitVersion, before_.circuitVersion);
+        assertEq(after_.assessedAt, 1_700_000_000);
+        assertEq(after_.issuer, before_.issuer);
+        assertTrue(after_.revoked);
+        assertFalse(after_.valid);
+    }
+
+    function testPlotIdHelpers() public view {
+        assertEq(cert.plotIdFromCoords(PAL_LAT, PAL_LNG), palPlot);
+        assertEq(cert.plotIdFromParcel("AWKA-SOUTH-WR"), PlotPassLib.plotIdFromParcel("AWKA-SOUTH-WR"));
+        assertTrue(palPlot != awkaPlot);
+        assertTrue(palPlot != bytes32(0));
     }
 
     function testSetConfigOnlyOwner() public {
@@ -168,6 +384,11 @@ contract PlotPassEscrowTest is Test {
         escrow.setConfig(address(proc), 9);
         escrow.setConfig(address(proc), 9);
         assertEq(escrow.circuitId(), 9);
+        vm.prank(alice);
+        vm.expectRevert(PlotPassCertificate.NotOwner.selector);
+        cert.setCircuitVersion("x");
+        cert.setCircuitVersion("plotpass-score.v2");
+        assertEq(cert.circuitVersion(), "plotpass-score.v2");
     }
 
     function _pack9(uint16 packed) internal pure returns (bytes memory out) {

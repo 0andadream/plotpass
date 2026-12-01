@@ -18,15 +18,16 @@
   };
 
   const SEL = {
-    lock: "0xa7555aa9",
+    lock: "0xc6523811",
     claim: "0x379607f5",
     preview: "0xb3517350",
-    mint: "0x7ba0e2e7"
+    mint: "0xdaec2c27",
+    mintCertificate: "0x87d47032"
   };
 
   const state = {
     account: null,
-    context: null, /* { packedHex, score, klass, label, place } */
+    context: null, /* { packedHex, score, klass, label, place, plotId, sourcesHash, latE6, lngE6, sourcesJson, circuitVersion } */
     lastDepositId: null,
     lastMode: "mock"
   };
@@ -52,20 +53,47 @@
     const padded = raw + "0".repeat((64 - (raw.length % 64)) % 64);
     return encUint(len) + padded;
   }
-  /* lock(address,bytes,uint8,uint64,address,uint256) */
-  function encLock(beneficiary, packedHex, maxClass, deadline, token, amountWei) {
+  function encBytes32(h) {
+    return pad32((h || "0x").replace(/^0x/i, ""));
+  }
+  function encInt256(n) {
+    let v = BigInt(n);
+    if (v < 0n) v = (1n << 256n) + v;
+    return pad32(v.toString(16));
+  }
+  function encString(s) {
+    const bytes = new TextEncoder().encode(s || "");
+    let raw = "";
+    for (let i = 0; i < bytes.length; i++) raw += bytes[i].toString(16).padStart(2, "0");
+    const padded = raw + "0".repeat((64 - (raw.length % 64)) % 64);
+    return encUint(bytes.length) + padded;
+  }
+  /* lock(address,bytes,uint8,uint64,address,uint256,bytes32,bytes32) */
+  function encLock(beneficiary, packedHex, maxClass, deadline, token, amountWei, plotId, sourcesHash) {
     const head =
       encAddr(beneficiary) +
-      encUint(6 * 32) +
+      encUint(8 * 32) +
       encUint(maxClass) +
       encUint(deadline) +
       encAddr(token) +
-      encUint(amountWei);
+      encUint(amountWei) +
+      encBytes32(plotId) +
+      encBytes32(sourcesHash);
     return "0x" + SEL.lock.slice(2) + head + encBytes(packedHex);
   }
   function encClaim(id) { return "0x" + SEL.claim.slice(2) + encUint(id); }
-  function encMint(packedHex) {
-    return "0x" + SEL.mint.slice(2) + encUint(32) + encBytes(packedHex);
+  /* mint(bytes,bytes32,int32,int32,bytes32,string) */
+  function encMint(packedHex, plotId, latE6, lngE6, sourcesHash, version) {
+    const bins = encBytes(packedHex);
+    const ver = encString(version);
+    const head =
+      encUint(6 * 32) +
+      encBytes32(plotId) +
+      encInt256(latE6) +
+      encInt256(lngE6) +
+      encBytes32(sourcesHash) +
+      encUint(6 * 32 + bins.length / 2);
+    return "0x" + SEL.mint.slice(2) + head + bins + ver;
   }
 
   function shortAddr(a) {
@@ -161,8 +189,13 @@
   }
 
   function requireContext() {
-    if (state.context && state.context.packedHex) return state.context;
-    throw new Error("Score a place first so the deposit can be locked against packed bins.");
+    if (state.context && state.context.packedHex) {
+      if (!state.context.plotId || !state.context.sourcesHash) {
+        throw new Error("This score is missing a plotId or sourcesHash, so it cannot be locked or minted.");
+      }
+      return state.context;
+    }
+    throw new Error("Score a place first so the deposit can be locked against packed bins, plotId and sourcesHash.");
   }
 
   function mockLock(maxClass) {
@@ -194,7 +227,8 @@
     showResult(
       "<strong>Mock lock</strong> — no transaction was sent, because the escrow address is not set yet. " +
       "Would lock <strong>" + amt + " OKB</strong> against " + (ctx.place || "this plot") +
-      " (" + ctx.packedHex + ", score " + ctx.score + ", class " + ctx.label +
+      " (" + ctx.packedHex + ", plotId " + shortHash(ctx.plotId) + ", sourcesHash " + shortHash(ctx.sourcesHash) +
+      ", score " + ctx.score + ", class " + ctx.label +
       ") with a <strong>" + CLASS_LABEL[maxClass] + " cap</strong>. " +
       outcomeCopy(ctx.klass, maxClass) +
       " After a tape-out and deploy, the same action calls <code>lock</code> then <code>claim</code>, and <code>claim</code> reads TapeOut <code>eval()</code>.",
@@ -210,7 +244,7 @@
     const amountWei = readAmountWei();
     const deadline = Math.floor(Date.now() / 1000) + CFG.defaultDays * 86400;
     const ben = beneficiaryOf();
-    const data = encLock(ben, ctx.packedHex, maxClass, deadline, "0x0000000000000000000000000000000000000000", 0);
+    const data = encLock(ben, ctx.packedHex, maxClass, deadline, "0x0000000000000000000000000000000000000000", 0, ctx.plotId, ctx.sourcesHash);
     const txHash = await eth().request({
       method: "eth_sendTransaction",
       params: [{
@@ -271,7 +305,8 @@
   function mockMint() {
     const ctx = requireContext();
     showResult(
-      "<strong>Mock certificate mint</strong> — no transaction was sent. A live mint would call TapeOut <code>eval()</code> and store circuit ID, packed bins, score " +
+      "<strong>Mock certificate mint</strong> — no transaction was sent. A live mint would call TapeOut <code>eval()</code> and store circuit ID and version, packed bins, plotId " +
+      shortHash(ctx.plotId) + ", sourcesHash " + shortHash(ctx.sourcesHash) + ", score " +
       ctx.score + " and class " + ctx.label + " on a PlotPass ERC-721.",
       "is-mock"
     );
@@ -280,7 +315,7 @@
   async function liveMint() {
     const ctx = requireContext();
     if (!state.account) await connect();
-    const data = encMint(ctx.packedHex);
+    const data = encMint(ctx.packedHex, ctx.plotId, ctx.latE6, ctx.lngE6, ctx.sourcesHash, ctx.circuitVersion || "plotpass-score.v1");
     const txHash = await eth().request({
       method: "eth_sendTransaction",
       params: [{ from: state.account, to: CFG.certificate, data: data }]
@@ -297,12 +332,21 @@
     }
   }
 
+  function shortHash(h) {
+    if (!h) return "—";
+    const s = String(h);
+    if (s.length <= 18) return s;
+    return s.slice(0, 10) + "…" + s.slice(-6);
+  }
+
   function setContext(ctx) {
     state.context = ctx || null;
     const meta = $("escrow-context");
     if (meta && ctx) {
       meta.textContent = (ctx.place || "Selected point") + " · " +
-        (ctx.packedHex || "—") + " · score " + ctx.score + " · " + ctx.label;
+        (ctx.packedHex || "—") + " · score " + ctx.score + " · " + ctx.label +
+        (ctx.plotId ? " · plotId " + shortHash(ctx.plotId) : "") +
+        (ctx.sourcesHash ? " · sourcesHash " + shortHash(ctx.sourcesHash) : "");
     }
   }
 
@@ -324,5 +368,5 @@
   }
 
   global.PlotPass = global.PlotPass || {};
-  global.PlotPass.escrow = { CFG, setContext, bind, connect, lock, claim, mint };
+  global.PlotPass.escrow = { CFG, setContext, bind, connect, lock, claim, mint, encLock, encMint };
 })(window);

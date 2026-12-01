@@ -55,6 +55,7 @@
         <div class="card-score">
           <div class="score-num" id="score-num">—</div>
           <div class="score-class" id="score-class"></div>
+          <p class="score-kind">Environmental site-risk screening score</p>
         </div>
         <div class="circuit">
           <div class="circuit-row">
@@ -62,6 +63,10 @@
             <div class="circuit-ex">9-bit input</div>
           </div>
           <p id="eval-mode"></p>
+          <div class="id-block" id="plot-ids" hidden>
+            <div>plotId <code id="plot-id">—</code></div>
+            <div>sourcesHash <code id="sources-hash">—</code></div>
+          </div>
         </div>
         <div class="cert-actions">
           <a class="btn-ghost" id="open-cert" href="certificate.html">Open certificate</a>
@@ -76,8 +81,8 @@
           <h2 style="margin:0">Lock a demo deposit</h2>
           <span class="mode-pill" data-escrow-mode>Mock</span>
         </div>
-        <p class="place-note">A small native-OKB deposit is locked against this plot’s packed bins and a maximum class. <code>claim()</code> reads TapeOut <code>eval()</code> as a view, then pays: class at or under the cap goes to the beneficiary; above the cap, or after the deadline, the depositor is refunded. This is a demo, not a legal escrow or an insurance product.</p>
-        <p class="place-note" id="escrow-context">Score a place to bind a deposit to packed bins.</p>
+        <p class="place-note">A small native-OKB deposit is locked against this plot’s packed bins, plotId, sourcesHash and a maximum class. Those bindings cannot be changed after lock. <code>claim()</code> reads TapeOut <code>eval()</code> as a view, then pays: class at or under the cap goes to the beneficiary; above the cap, or after the deadline, the depositor is refunded. This is a demo, not a legal escrow or an insurance product.</p>
+        <p class="place-note" id="escrow-context">Score a place to bind a deposit to packed bins, plotId and sourcesHash.</p>
         <div class="wallet-row">
           <button type="button" class="btn-sm" id="btn-escrow-connect">Connect wallet</button>
           <span class="addr" id="escrow-wallet"></span>
@@ -112,6 +117,7 @@
   <script src="js/circuit.js"></script>
   <script src="js/data.js"></script>
   <script src="js/chain.js"></script>
+  <script src="js/plotid.js"></script>
   <script src="js/escrow.js"></script>
   <script src="js/app-check.js"></script>
 </body>

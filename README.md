@@ -6,7 +6,7 @@
 
 ![PlotPass home: a circuit decides whether money moves; a Palisades point scores 9, class High](docs/demo-thumb.png)
 
-Programmable trust for real-world assets. Land due diligence still lives in off-chain reports you have to take on trust. PlotPass reads public slope, soil, rainfall and distance to water, reduces them to coarse bins, and scores them with a TapeOut circuit on X Layer. `eval()` is a free view. Risk Escrow settles only if the class is at or under a cap — or refunds if it is not. A lending, insurance, or tokenized-land protocol can gate on the certificate. There is no oracle committee.
+Programmable trust for real-world assets. Land due diligence still lives in off-chain reports you have to take on trust. PlotPass reads public slope, soil, rainfall and distance to water, reduces them to coarse bins, and turns them into an environmental site-risk screening score with a TapeOut circuit on X Layer. It is not a universal land-safety rating. `eval()` is a free view. Risk Escrow settles only if the class is at or under a cap — or refunds if it is not. A lending, insurance, or tokenized-land protocol can gate on the certificate. No human committee decides; the circuit runs the agreed rules against disclosed inputs. Data is fetched off-chain and disclosed with its sources.
 
 Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. Until the escrow is deployed, that panel stays in mock mode and does not send a transaction. The default commands do not open a wallet and do not spend. Search any city, address, or `lat, lng`; the map flies there and runs the live check.
 
@@ -44,7 +44,7 @@ From a checkout:
 6. Switch to the **Awka western ridge** preset at `6.16792°N, 7.01680°E`. Confirm slope **17.0%** (above 15%), rain **1,662 mm / 2025**, sandy loam, water **3,542 m**, score **11 / 17**, class High, disturbed flag off.
 7. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
 8. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
-9. `cd contracts && forge test`. Confirm 14 tests passed, including all 512 mock `eval()` inputs.
+9. `cd contracts && forge test`. Confirm 24 tests passed, including all 512 mock `eval()` inputs, revoke, supersede, escrow binding and immutability.
 10. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
 11. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
 
@@ -64,7 +64,7 @@ PlotPass splits the work in two. The browser reads public elevation, rainfall, s
 score = 2×slope + rain + soil + water + 2×disturbed   # 0–17
 ```
 
-Class is 0 Low (0–4), 1 Moderate (5–8), 2 High (9–12), 3 Severe (13–17). The certificate prints the bins, the sources, the date, and whether the score came from a local mock or from `eval()`.
+Class is 0 Low (0–4), 1 Moderate (5–8), 2 High (9–12), 3 Severe (13–17). The number is an environmental site-risk screening score, not a universal land-safety rating. The certificate prints the bins, the sources, the date, the plotId, the sourcesHash, and whether the score came from a local mock or from `eval()`.
 
 ## Architecture
 
@@ -91,12 +91,25 @@ flowchart TB
 | Water | OpenStreetMap Overpass, raced across mirrors; Natural Earth 1:50m coastline / rivers / lakes as a labelled coarse fallback | `js/data.js` |
 | Reference model | The same function as the netlist, all 512 inputs | `js/circuit.js`, `circuit/build.mjs` |
 | Chain client | Read-only `eval(uint256,bytes)` on X Layer. Mock until a circuit ID exists | `js/chain.js` |
-| Risk escrow | Lock native OKB or an ERC-20 against packed bins and a max class; `claim()` reads `eval()` | `contracts/src/PlotPassEscrow.sol`, `js/escrow.js` |
-| Certificate NFT | ERC-721 that stores circuit ID, bins, score and class from `eval()` at mint | `contracts/src/PlotPassCertificate.sol` |
+| Risk escrow | Lock native OKB or an ERC-20 against packed bins, a max class, plotId and sourcesHash; `claim()` reads `eval()` | `contracts/src/PlotPassEscrow.sol`, `js/escrow.js` |
+| Certificate NFT | ERC-721 that stores circuit ID and version, bins, score, class, plotId, lat/lng E6, sourcesHash, assessedAt; issuer can revoke or supersede; `verify(tokenId)` | `contracts/src/PlotPassCertificate.sol` |
 | Check and certificate | Map, meters, presets, printable sheet, demo deposit panel | `check.html`, `certificate.html` |
 | Netlist | 195 NAND, 9 in, 7 out, LSB-first packing | `circuit/plotpass-score.blif` |
 
 Live Check prefers a fresh API response. Cached preset values are used only when that call fails, or when a live source has not answered within 8 seconds on a preset. On any other point, a live source that has not answered within 15 seconds is left missing — never invented as a quiet low bin.
+
+
+## Use cases
+
+These are intended uses, not warranties. The result is an environmental site-risk screening score from public layers. It is not a survey, a loss model, or a decision to lend, insure, tokenize, or build.
+
+**Agricultural lending.** A lender can lock a deposit against a plot’s packed bins and a maximum class. `claim()` settles only if `eval()` stays at or under the cap. `verify(tokenId)` returns plotId, sourcesHash and assessedAt so the loan file can point at the same disclosed inputs.
+
+**Property insurance.** An insurer can gate a quote on class and on the disclosed sources, and the issuer can revoke or supersede a certificate if the assessment is withdrawn. That is a screening input, not a policy.
+
+**RWA tokenization.** A tokenized-land or tokenized-yield protocol can require a live, unrevoked certificate bound to a plotId before treating a parcel as onboarded. Escrow binds plotId and sourcesHash at deposit, so the seller cannot swap in a different set of bins after funds are locked.
+
+**Construction financing.** A draw or a site loan can use the same cap-and-claim path, with the disturbed flag and slope bins in the open. It does not replace a geotechnical report.
 
 ## Case studies
 
@@ -136,11 +149,11 @@ The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761
 
 ## Risk escrow
 
-`PlotPassEscrow` locks native OKB (or an ERC-20) against packed bins, a beneficiary, a maximum class (0–3), and a deadline. `claim()` is a state-changing call that reads TapeOut `eval()` as a view. If the returned class is at or under the cap, the funds go to the beneficiary; otherwise they are refunded to the depositor. After the deadline, `claim()` always refunds, even if the class would have released. The contract is reentrancy-safe and follows checks-effects-interactions.
+`PlotPassEscrow` locks native OKB (or an ERC-20) against packed bins, a beneficiary, a maximum class (0–3), a deadline, and a plotId plus sourcesHash. Those last two are bound at deposit: the buyer cannot change the cap or bins afterwards, and the seller cannot substitute a different set of bins. `claim()` is a state-changing call that reads TapeOut `eval()` as a view. If the returned class is at or under the cap, the funds go to the beneficiary; otherwise they are refunded to the depositor. After the deadline, `claim()` always refunds, even if the class would have released. The contract is reentrancy-safe and follows checks-effects-interactions.
 
-`PlotPassCertificate` is a minimal ERC-721. `mint(packedBins)` calls the same `eval()` and stores the circuit ID, the bins, the score and the class.
+`PlotPassCertificate` is a minimal ERC-721. `mint` calls the same `eval()` and stores circuit ID and version, packed bins, score, class, plotId (keccak of lat/lng E6, or of a parcel ref), lat/lng E6, sourcesHash (keccak of the sources + collection dates JSON), and `assessedAt`. Only the issuer can `revoke` or `supersede` a token. `verify(tokenId)` returns all of that for a third-party protocol. Escrow’s `mintCertificate` passes the plotId and sourcesHash that were bound at lock.
 
-Foundry tests in `contracts/test` use a `MockProcessor` that mirrors `js/circuit.js`. They cover all 512 inputs, a Palisades High-cap release, a Moderate-cap refund, a deadline refund, an ERC-20 lock, and a reentrancy attempt on `claim`.
+Foundry tests in `contracts/test` use a `MockProcessor` that mirrors `js/circuit.js`. They cover all 512 inputs, a Palisades High-cap release, a Moderate-cap refund, a deadline refund, an ERC-20 lock, a reentrancy attempt on `claim`, revoke, supersede, escrow binding, and immutability after lock and mint.
 
 ```bash
 cd contracts && forge test
@@ -173,6 +186,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 | `js/data.js` | Live fetches, bins, and the 2026-12-01 preset cache |
 | `js/circuit.js` | Reference model and LSB-first packing |
 | `js/chain.js` | Read-only `eval()` client and the mock fallback |
+| `js/plotid.js` | Keccak-256, plotId from lat/lng E6 or a parcel ref, sourcesHash of the disclosed JSON |
 | `js/escrow.js` | Wallet panel for lock, claim, and mint; mock until addresses are set |
 | `js/geocode.js` | Worldwide place search: Open-Meteo, Nominatim fallback, `lat, lng` paste |
 | `js/awka-map.js` | Live Awka case map, GLO-30 slope overlay, western-ridge pin |

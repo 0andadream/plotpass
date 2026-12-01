@@ -93,9 +93,18 @@
     el("score-num").innerHTML = result.score + " <small>/ 17</small>";
     el("score-class").textContent = "Class " + result.label;
     el("eval-mode").textContent = result.mode === "onchain"
-      ? "On-chain eval() on X Layer."
-      : "Local reference model — mock until a circuit ID is taped out.";
+      ? "On-chain eval() on X Layer. Environmental site-risk screening score — not a universal land-safety rating."
+      : "Local reference model — mock until a circuit ID is taped out. Environmental site-risk screening score — not a universal land-safety rating.";
     el("input-hex").textContent = result.inputHex || "";
+    const ids = (window.PlotPass && PlotPass.hash) ? PlotPass.hash.idsFromCheck(data) : null;
+    const plotEl = el("plot-id");
+    const hashEl = el("sources-hash");
+    const box = el("plot-ids");
+    if (ids && plotEl && hashEl) {
+      plotEl.textContent = ids.plotId;
+      hashEl.textContent = ids.sourcesHash;
+      if (box) box.hidden = false;
+    }
     const payload = {
       lat: data.lat,
       lon: data.lon,
@@ -105,6 +114,12 @@
       rain: data.rain,
       soil: data.soil,
       water: data.water,
+      plotId: ids ? ids.plotId : "",
+      sourcesHash: ids ? ids.sourcesHash : "",
+      sourcesJson: ids ? ids.sourcesJson : "",
+      circuitVersion: ids ? ids.circuitVersion : "",
+      latE6: ids ? ids.latE6 : null,
+      lngE6: ids ? ids.lngE6 : null,
       score: result.score,
       klass: result.klass,
       label: result.label,
@@ -120,7 +135,15 @@
         score: result.score,
         klass: result.klass,
         label: result.label,
-        place: data.place || "Selected point"
+        place: data.place || "Selected point",
+        plotId: ids ? ids.plotId : "",
+        sourcesHash: ids ? ids.sourcesHash : "",
+        sourcesJson: ids ? ids.sourcesJson : "",
+        circuitVersion: ids ? ids.circuitVersion : "plotpass-score.v1",
+        latE6: ids ? ids.latE6 : 0,
+        lngE6: ids ? ids.lngE6 : 0,
+        lat: data.lat,
+        lon: data.lon
       });
     }
   }
@@ -175,7 +198,7 @@
     });
     renderScore(result, data);
     const cached = ["slope", "rain", "soil", "water"].filter((k) => data[k] && (data[k].status === "cached" || data[k].status === "baked"));
-    let msg = "Score " + result.score + " · " + result.label + " · " + (result.mode === "onchain" ? "on-chain eval()" : "local reference model") + ".";
+    let msg = "Environmental site-risk screening score " + result.score + " · " + result.label + " · " + (result.mode === "onchain" ? "on-chain eval()" : "local reference model") + ".";
     if (cached.length) {
       const pretty = cached.length === 1 ? cached[0]
         : cached.slice(0, -1).join(", ") + " and " + cached[cached.length - 1];

@@ -50,6 +50,8 @@ cd contracts
 
 export PLOT_PASS_EVAL_TARGET=$CIRCUITS   # the contract that exposes eval()
 export PLOT_PASS_CIRCUIT_ID=$CIRCUIT_ID
+# Optional. Default is plotpass-score.v1. Passed as the third constructor argument to PlotPassCertificate.
+# export PLOT_PASS_CIRCUIT_VERSION=plotpass-score.v1
 
 # The key stays in your shell. Do not commit it. Do not type it into chat.
 forge script script/Deploy.s.sol:DeployScript \
@@ -58,15 +60,17 @@ forge script script/Deploy.s.sol:DeployScript \
   --private-key $PLOT_PASS_KEY
 ```
 
-The script prints `PlotPassEscrow` and `PlotPassCertificate` addresses. Keep both, and the transaction hashes, for the submission form.
+The script deploys `PlotPassCertificate` first (`evalTarget`, `circuitId`, `circuitVersion`), then `PlotPassEscrow` (`evalTarget`, `circuitId`, certificate address). The two required env vars are unchanged; `PLOT_PASS_CIRCUIT_VERSION` is optional and defaults to `plotpass-score.v1`. The script prints both addresses. Keep them, and the transaction hashes, for the submission form.
 
-You can also verify the 14 local tests first, with no network and no key:
+`PlotPassCertificate` now stores plotId, lat/lng E6, sourcesHash, assessedAt, circuit version, and revoked / supersededBy. `PlotPassEscrow.lock` takes those plotId and sourcesHash values as extra arguments so they are bound at deposit. `mintCertificate` on escrow passes the bound ids into the NFT.
+
+You can also verify the 24 local tests first, with no network and no key:
 
 ```bash
 cd contracts && forge test
 ```
 
-They use a `MockProcessor` that mirrors `js/circuit.js`, including all 512 input combinations, a Palisades High-cap release, a Moderate-cap refund, a deadline refund, ERC-20, and a reentrancy attempt on `claim`.
+They use a `MockProcessor` that mirrors `js/circuit.js`, including all 512 input combinations, a Palisades High-cap release, a Moderate-cap refund, a deadline refund, ERC-20, a reentrancy attempt on `claim`, revoke, supersede, escrow binding, and immutability.
 
 ## 4. Point the site at the live addresses
 
@@ -109,6 +113,6 @@ The form will ask for X Layer addresses. Use the circuits / circuit ID, the escr
 ## If something reverts
 
 - `NotConfigured` — eval target was address zero. Pass the circuits contract into the constructor or call `setConfig` as the deployer.
-- `BadArgs` on `lock` — empty bins, max class above 3, deadline not in the future, zero amount, or `msg.value` mixed with an ERC-20.
+- `BadArgs` on `lock` — empty bins, zero plotId or sourcesHash, max class above 3, deadline not in the future, zero amount, or `msg.value` mixed with an ERC-20.
 - `AlreadySettled` — `claim` already ran for that id.
 - A score that disagrees with the JavaScript reference — do not keep locking against that circuit; the tests in `contracts/test` are the expected behaviour.
