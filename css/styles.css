@@ -931,3 +931,139 @@ img { display: block; max-width: 100%; }
 @media print {
   .escrow-panel { display: none; }
 }
+
+/* ——— Landing pitch ——— */
+.pitch {
+  border-top: 1px solid var(--hair);
+  padding: 56px 48px 52px;
+  scroll-margin-top: var(--nav-h);
+}
+.pitch-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.pitch h2 {
+  font-family: "Source Serif Pro", Georgia, serif;
+  font-weight: 600;
+  font-size: 32px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  max-width: 22ch;
+  margin: 0 0 22px;
+}
+.pitch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.pitch-grid p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 48ch;
+}
+.pitch-grid em { font-style: italic; color: var(--ink); }
+.hero-copy h1 { max-width: 18ch; }
+.hero-copy .dek { max-width: 44ch; }
+.hero-copy .dek code,
+.pitch-grid code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+}
+
+/* ——— Place search ——— */
+.place-search {
+  position: relative;
+  margin: 0 0 16px;
+}
+.place-search-label {
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 6px;
+}
+.place-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.place-search-row input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  border: 1px solid var(--hair);
+  background: var(--paper-lift);
+  color: var(--ink);
+  padding: 9px 11px;
+  border-radius: 2px;
+}
+.place-search-row input[type="search"]:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.place-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 4px);
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  max-height: 240px;
+  overflow: auto;
+}
+.place-suggest li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.place-suggest li span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  flex-shrink: 0;
+}
+.place-suggest li.is-on,
+.place-suggest li:hover {
+  background: var(--paper-lift);
+}
+.place-search-status {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.place-search-status.err { color: var(--severe, #8B1E1E); }
+
+.hero-search {
+  margin: 0 0 22px;
+  max-width: 440px;
+}
+.hero-search .place-search-row input[type="search"] {
+  background: var(--paper);
+  padding: 11px 12px;
+}
+.hero-search .btn-primary {
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .pitch { padding: 36px 20px; }
+  .pitch-grid { grid-template-columns: 1fr; gap: 16px; }
+  .pitch h2 { font-size: 28px; }
+}

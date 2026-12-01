@@ -10,7 +10,8 @@
     preset: "palisades",
     map: null,
     pin: null,
-    last: null
+    last: null,
+    placeName: ""
   };
 
   function fmt(n, d) { return Number(n).toFixed(d); }
@@ -155,7 +156,7 @@
       el("btn-score").disabled = false;
       return;
     }
-    data.place = preset && baked ? preset.name : "";
+    data.place = (preset && baked ? preset.name : "") || state.placeName || "";
     state.last = data;
     renderMeters(data);
     const miss = missingList(data);
@@ -188,6 +189,7 @@
     const p = D.PRESETS[id];
     if (!p) return;
     state.preset = id;
+    state.placeName = p.name || "";
     state.disturbed = !!p.disturbed;
     el("disturbed").checked = state.disturbed;
     document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("is-on", b.dataset.preset === id));
@@ -209,11 +211,13 @@
     pin.on("dragend", () => {
       const ll = pin.getLatLng();
       state.preset = null;
+      state.placeName = "";
       document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("is-on"));
       setCoords(ll.lat, ll.lng, false);
     });
     map.on("click", (e) => {
       state.preset = null;
+      state.placeName = "";
       document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("is-on"));
       setCoords(e.latlng.lat, e.latlng.lng, false);
     });
@@ -242,12 +246,59 @@
       state.disturbed = true;
       el("disturbed").checked = true;
     }
+    function applySearch(r) {
+      state.preset = null;
+      state.placeName = r.label || r.name || "";
+      /* Search is not the Palisades burn-scar preset. Leave the flag off unless the URL set it. */
+      if (qDist !== "1" && qDist !== "true") {
+        state.disturbed = false;
+        el("disturbed").checked = false;
+      }
+      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("is-on"));
+      const qInput = el("check-q");
+      if (qInput) qInput.value = state.placeName;
+      setCoords(r.lat, r.lon, false);
+      if (state.map) state.map.setView([r.lat, r.lon], Math.max(state.map.getZoom(), 13));
+      runCheck();
+    }
+
+    if (PlotPass.geocode) {
+      PlotPass.geocode.bindSearch({
+        input: el("check-q"),
+        list: el("check-suggest"),
+        status: el("check-search-status"),
+        button: el("check-go"),
+        onSelect: applySearch
+      });
+    }
+
+    const qPlace = params.get("place");
+    const qText = params.get("q");
     if (isFinite(qLat) && isFinite(qLon) && qLat >= -90 && qLat <= 90 && qLon >= -180 && qLon <= 180) {
+      applySearch({ lat: qLat, lon: qLon, label: qPlace || "", name: qPlace || "" });
+    } else if (qText && PlotPass.geocode) {
       state.preset = null;
       document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("is-on"));
-      setCoords(qLat, qLon, false);
-      if (state.map) state.map.setView([qLat, qLon], 14);
-      runCheck();
+      const qInput = el("check-q");
+      if (qInput) qInput.value = qText;
+      setStatus("Looking up “" + qText + "”…");
+      PlotPass.geocode.geocode(qText).then((res) => {
+        if (!res.ok || !res.results.length) {
+          setStatus((res && res.reason) || "No place matched that search.", "err");
+          const st = el("check-search-status");
+          if (st) { st.hidden = false; st.className = "place-search-status err"; st.textContent = (res && res.reason) || "No place matched."; }
+          return;
+        }
+        applySearch(res.results[0]);
+        if (res.results.length > 1) {
+          const st = el("check-search-status");
+          if (st) {
+            st.hidden = false;
+            st.className = "place-search-status";
+            st.textContent = "Showing the first of " + res.results.length + " matches. Refine the search if this is the wrong place.";
+          }
+        }
+      }).catch((e) => setStatus("Geocoding failed: " + ((e && e.message) || e), "err"));
     } else if (qPreset && D.PRESETS[qPreset]) {
       pickPreset(qPreset);
     } else {

@@ -23,6 +23,15 @@
     <aside class="check-rail">
       <p class="crumb">Check</p>
       <h1 class="page-title" style="font-size:32px;margin:4px 0 12px">Score a plot</h1>
+      <form class="place-search" id="check-search" action="check.html" method="get">
+        <label class="place-search-label" for="check-q">Search anywhere</label>
+        <div class="place-search-row">
+          <input id="check-q" name="q" type="search" autocomplete="off" placeholder="A city, an address, or lat, lng" aria-autocomplete="list" aria-controls="check-suggest" aria-expanded="false">
+          <button type="submit" class="btn-sm" id="check-go">Search</button>
+        </div>
+        <ul class="place-suggest" id="check-suggest" hidden role="listbox"></ul>
+        <p class="place-search-status" id="check-search-status" hidden></p>
+      </form>
       <div class="check-tools">
         <button type="button" class="btn-sm is-on" data-preset="palisades">Pacific Palisades</button>
         <button type="button" class="btn-sm" data-preset="awka">Awka western ridge</button>
@@ -99,6 +108,7 @@
     </div>
   </footer>
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/geocode.js"></script>
   <script src="js/circuit.js"></script>
   <script src="js/data.js"></script>
   <script src="js/chain.js"></script>

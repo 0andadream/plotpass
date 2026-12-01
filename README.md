@@ -1,12 +1,14 @@
 # PlotPass
 
-**Public layers are read. A circuit scores them. Anyone can re-run the function.**
+**A circuit decides whether money moves, not a person.**
 
 ## Look
 
-![PlotPass home: a Palisades point scores 9, class High, from public slope, soil, rain and water](docs/demo-thumb.png)
+![PlotPass home: a circuit decides whether money moves; a Palisades point scores 9, class High](docs/demo-thumb.png)
 
-Click a place. Slope, soil, rainfall and distance to water are read from public sources, reduced to coarse bins, and scored by a TapeOut circuit on X Layer. Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. A Risk Escrow can lock a small OKB deposit against those bins and a maximum class; `claim()` reads `eval()` and either pays the beneficiary or refunds the depositor. Until the escrow is deployed, that panel stays in mock mode and does not send a transaction. The default commands do not open a wallet and do not spend.
+Programmable trust for real-world assets. Land due diligence still lives in off-chain reports you have to take on trust. PlotPass reads public slope, soil, rainfall and distance to water, reduces them to coarse bins, and scores them with a TapeOut circuit on X Layer. `eval()` is a free view. Risk Escrow settles only if the class is at or under a cap — or refunds if it is not. A lending, insurance, or tokenized-land protocol can gate on the certificate. There is no oracle committee.
+
+Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. Until the escrow is deployed, that panel stays in mock mode and does not send a transaction. The default commands do not open a wallet and do not spend. Search any city, address, or `lat, lng`; the map flies there and runs the live check.
 
 This is a static tree: relative paths, vendored Leaflet, fonts and JS. It can be served from GitHub Pages or from X Layer DeWEB.
 
@@ -35,15 +37,16 @@ On Check, the Pacific Palisades and Awka South presets always complete a score. 
 From a checkout:
 
 1. `python3 -m http.server 8766` and open [http://127.0.0.1:8766/](http://127.0.0.1:8766/).
-2. Confirm the home card is the Palisades preset: slope **12.9%**, rain **588 mm / 2025**, loam soil, **91 m** to Temescal Creek, score **9 / 17**, class High, labelled a local mock.
+2. Confirm the hero reads **A circuit decides whether money moves, not a person**, and that the home card is still the Palisades preset: slope **12.9%**, rain **588 mm / 2025**, loam soil, **91 m** to Temescal Creek, score **9 / 17**, class High, labelled a local mock.
 3. Open Check, leave the Palisades preset selected, and press **Score this place**. Confirm class High and score 9. Soil and water may show as cached if SoilGrids or Overpass fail. The cache is a named source and a date, not a made-up bin.
-4. Open the certificate. Confirm the same bins, the same score, and that fetching is described as off-chain.
-5. Switch to the **Awka western ridge** preset at `6.16792°N, 7.01680°E`. Confirm slope **17.0%** (above 15%), rain **1,662 mm / 2025**, sandy loam, water **3,542 m**, score **11 / 17**, class High, disturbed flag off.
-6. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
-7. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
-8. `cd contracts && forge test`. Confirm 14 tests passed, including all 512 mock `eval()` inputs.
-9. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
-10. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
+4. In the Check search box, try a city (Lagos or Kathmandu) and a pasted `lat, lng`. The map should fly there and run a live score. A junk query should say that nothing matched, not invent a point.
+5. Open the certificate. Confirm the same bins, the same score, and that fetching is described as off-chain.
+6. Switch to the **Awka western ridge** preset at `6.16792°N, 7.01680°E`. Confirm slope **17.0%** (above 15%), rain **1,662 mm / 2025**, sandy loam, water **3,542 m**, score **11 / 17**, class High, disturbed flag off.
+7. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
+8. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
+9. `cd contracts && forge test`. Confirm 14 tests passed, including all 512 mock `eval()` inputs.
+10. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
+11. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
 
 Nothing in those steps signs a transaction or spends OKB.
 
@@ -93,7 +96,7 @@ flowchart TB
 | Check and certificate | Map, meters, presets, printable sheet, demo deposit panel | `check.html`, `certificate.html` |
 | Netlist | 195 NAND, 9 in, 7 out, LSB-first packing | `circuit/plotpass-score.blif` |
 
-Live Check prefers a fresh API response. Cached preset values are used only when that call fails, or when a live source has not answered within 8 seconds on a preset.
+Live Check prefers a fresh API response. Cached preset values are used only when that call fails, or when a live source has not answered within 8 seconds on a preset. On any other point, a live source that has not answered within 15 seconds is left missing — never invented as a quiet low bin.
 
 ## Case studies
 
@@ -171,6 +174,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 | `js/circuit.js` | Reference model and LSB-first packing |
 | `js/chain.js` | Read-only `eval()` client and the mock fallback |
 | `js/escrow.js` | Wallet panel for lock, claim, and mint; mock until addresses are set |
+| `js/geocode.js` | Worldwide place search: Open-Meteo, Nominatim fallback, `lat, lng` paste |
 | `js/awka-map.js` | Live Awka case map, GLO-30 slope overlay, western-ridge pin |
 | `contracts/` | PlotPassEscrow, PlotPassCertificate, Foundry tests, and the deploy script |
 | `DEPLOY.md` | Tape-out and deploy steps for Matt to sign |

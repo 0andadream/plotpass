@@ -380,7 +380,8 @@
     const baked = opt.baked || null;
     /* Soil and water try several endpoints. If a preset has a cached measurement,
        do not wait out every fallback before using it — 8 s is enough for a live hit. */
-    const budget = baked ? (opt.budget || 8000) : null;
+    /* Presets fall back to the dated cache after 8 s. Other points give live sources 15 s, then leave a hole — never invent a bin. */
+    const budget = opt.budget != null ? opt.budget : (baked ? 8000 : 15000);
     const tasks = {
       slope: fetchSlope(lat, lon),
       rain: fetchRain(lat, lon),

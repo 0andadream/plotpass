@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlotPass — On-chain erosion risk</title>
+  <title>PlotPass — A circuit decides whether money moves</title>
   <link rel="stylesheet" href="css/styles.css">
   
 </head>
@@ -24,11 +24,20 @@
     <div class="hero-fade" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-copy">
-        <p class="kicker">On-chain land risk</p>
-        <h1>Click a place. A public X Layer circuit scores the erosion risk.</h1>
-        <p class="dek">Slope, soil, rainfall and distance to water are read from public data, then scored by a TapeOut circuit on X Layer that anyone can re-run.</p>
+        <p class="kicker">Programmable trust for real-world assets</p>
+        <h1>A circuit decides whether money moves, not a person.</h1>
+        <p class="dek">Land due diligence still lives in off-chain reports you have to take on trust. PlotPass puts the scoring function on a TapeOut circuit on X Layer. <code>eval()</code> is a free view. Risk Escrow settles only on a pass. A lending, insurance, or tokenized-land protocol can gate on the certificate — no oracle committee. Until a circuit is taped out, Check labels the score a local mock.</p>
+        <form class="place-search hero-search" id="hero-search" action="check.html" method="get">
+          <label class="place-search-label" for="hero-q">Search anywhere</label>
+          <div class="place-search-row">
+            <input id="hero-q" name="q" type="search" autocomplete="off" placeholder="A city, an address, or lat, lng" aria-autocomplete="list" aria-controls="hero-suggest" aria-expanded="false">
+            <button type="submit" class="btn-primary" id="hero-go">Score it</button>
+          </div>
+          <ul class="place-suggest" id="hero-suggest" hidden role="listbox"></ul>
+          <p class="place-search-status" id="hero-search-status" hidden></p>
+        </form>
         <div class="cta-row">
-          <a class="btn-primary" href="check.html">Check a place</a>
+          <a class="btn-ghost" href="check.html">Open Check</a>
           <a class="btn-ghost" href="method.html">How the circuit works</a>
         </div>
       </div>
@@ -94,10 +103,22 @@
     </div>
   </section>
 
+
+  <section class="pitch" id="why">
+    <div class="pitch-inner">
+      <p class="kicker">Why a circuit</p>
+      <h2>Trustless settlement, not a trusted report.</h2>
+      <div class="pitch-grid">
+        <p>RWA diligence still runs on off-chain PDFs and a “trust me” stamp. PlotPass does not put the world’s DEMs on-chain. It puts the <em>scoring function</em> there. Public slope, soil, rain and water are binned in the browser. A small TapeOut circuit turns those nine bits into a score and a class. Anyone who has the bins can re-run it.</p>
+        <p>Risk Escrow then does the thing a report cannot: <code>claim()</code> reads <code>eval()</code> and moves OKB only if the class is at or under a cap you set — or refunds if it is not. The certificate is meant to be composable, so a lending, insurance, or tokenized-land protocol can gate on it. There is no oracle committee. Until a circuit ID is taped out, and until the escrow is deployed, the UI uses the published reference model and says so.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="cases" id="cases">
     <div class="cases-head">
       <h2>Case studies</h2>
-      <p>Two places the score has to be honest about: a recently burned Los Angeles hillside, and a Nigerian LGA where most buildings sit on gentle slopes but a sliver already sit above 15%.</p>
+      <p>Two places the function has to be honest about — not a brochure. A burned Los Angeles hillside, and a Nigerian LGA where most buildings sit on gentle ground but a sliver already sit above 15%.</p>
     </div>
     <div class="tiles">
       <a class="tile" href="cases/palisades.html">
@@ -132,5 +153,7 @@
       · <a href="check.html">Check a place</a>
     </div>
   </footer>
+  <script src="js/geocode.js"></script>
+  <script src="js/app-home.js"></script>
 </body>
 </html>
