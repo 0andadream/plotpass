@@ -6,7 +6,7 @@
 
 ![PlotPass home: a Palisades point scores 9, class High, from public slope, soil, rain and water](docs/demo-thumb.png)
 
-Click a place. Slope, soil, rainfall and distance to water are read from public sources, reduced to coarse bins, and scored by a TapeOut circuit on X Layer. Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. The default commands do not open a wallet and do not spend.
+Click a place. Slope, soil, rainfall and distance to water are read from public sources, reduced to coarse bins, and scored by a TapeOut circuit on X Layer. Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. A Risk Escrow can lock a small OKB deposit against those bins and a maximum class; `claim()` reads `eval()` and either pays the beneficiary or refunds the depositor. Until the escrow is deployed, that panel stays in mock mode and does not send a transaction. The default commands do not open a wallet and do not spend.
 
 This is a static tree: relative paths, vendored Leaflet, fonts and JS. It can be served from GitHub Pages or from X Layer DeWEB.
 
@@ -39,9 +39,11 @@ From a checkout:
 3. Open Check, leave the Palisades preset selected, and press **Score this place**. Confirm class High and score 9. Soil and water may show as cached if SoilGrids or Overpass fail. The cache is a named source and a date, not a made-up bin.
 4. Open the certificate. Confirm the same bins, the same score, and that fetching is described as off-chain.
 5. Switch to the **Awka western ridge** preset at `6.16792°N, 7.01680°E`. Confirm slope **17.0%** (above 15%), rain **1,662 mm / 2025**, sandy loam, water **3,542 m**, score **11 / 17**, class High, disturbed flag off.
-6. Open `cases/awka.html`. Confirm the finding: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15%.
-7. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
-8. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, so `eval()` is not called yet.
+6. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
+7. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
+8. `cd contracts && forge test`. Confirm 14 tests passed, including all 512 mock `eval()` inputs.
+9. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
+10. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
 
 Nothing in those steps signs a transaction or spends OKB.
 
@@ -74,6 +76,8 @@ flowchart TB
     Canvas --> Eval["X Layer eval, once a circuit ID exists"]
     Bins --> Eval
     Eval --> Cert
+    Eval --> Escrow["PlotPassEscrow claim"]
+    Escrow --> Pay["Beneficiary or refund"]
 ```
 
 | Piece | What it does | Where |
@@ -84,10 +88,12 @@ flowchart TB
 | Water | OpenStreetMap Overpass, with mirrors; presets cache a measured way | `js/data.js` |
 | Reference model | The same function as the netlist, all 512 inputs | `js/circuit.js`, `circuit/build.mjs` |
 | Chain client | Read-only `eval(uint256,bytes)` on X Layer. Mock until a circuit ID exists | `js/chain.js` |
-| Check and certificate | Map, meters, presets, printable sheet | `check.html`, `certificate.html` |
+| Risk escrow | Lock native OKB or an ERC-20 against packed bins and a max class; `claim()` reads `eval()` | `contracts/src/PlotPassEscrow.sol`, `js/escrow.js` |
+| Certificate NFT | ERC-721 that stores circuit ID, bins, score and class from `eval()` at mint | `contracts/src/PlotPassCertificate.sol` |
+| Check and certificate | Map, meters, presets, printable sheet, demo deposit panel | `check.html`, `certificate.html` |
 | Netlist | 195 NAND, 9 in, 7 out, LSB-first packing | `circuit/plotpass-score.blif` |
 
-Live Check prefers a fresh API response. Cached preset values are used only when that call fails.
+Live Check prefers a fresh API response. Cached preset values are used only when that call fails, or when a live source has not answered within 8 seconds on a preset.
 
 ## Case studies
 
@@ -96,13 +102,13 @@ Live Check prefers a fresh API response. Cached preset values are used only when
 | Pacific Palisades | 34.0450°N, 118.5325°W | Slope 12.92% (bin 2). Rain 587.8 mm in 2025 (bin 0). SoilGrids has no mean at the pin; the nearest cell with a value is 778 m away, loam, bin 1. 91 m to Temescal Creek (OSM way 1294884437, intermittent, in a culvert), bin 2. Disturbed flag on. | **9, High** |
 | Awka South, western ridge | 6.16792°N, 7.01680°E | A building hotspot on slopes above 15% on the GLO-30 map. Open-Meteo 90 m slope 17.03% (bin 3). Rain 1,661.7 mm in 2025 (bin 3). Sandy loam at the SoilGrids cell that contains the pin (bin 2). 3,542 m to OSM way 332243424 (bin 0). Disturbed flag off. | **11, High** |
 
-The Awka point is not the flat LGA centre. It sits on a western escarpment where mapped buildings already fall on the steep class. Across Awka South LGA, **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15%. The map is `assets/awka-map-final.png` (Nwalo Chiedozie, November 2026): Copernicus GLO-30, Microsoft building footprints, Awka South LGA boundary. Those four slope classes are the bins the circuit uses.
+The Awka point is not the flat LGA centre. It sits on a western escarpment where mapped buildings already fall on the steep class. Across Awka South LGA, **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026; Copernicus GLO-30, Microsoft building footprints, Awka South LGA boundary). Those four slope classes are the bins the circuit uses. The case page is a live Leaflet map: a GLO-30 slope overlay, a pin on the western-ridge preset, and a click that opens Check at that point. The study still is not used as a figure.
 
 The Palisades home card is the same 9 High result, including the 778 m SoilGrids caveat. It is not an illustrated soil value.
 
 ## The circuit
 
-Slope bins are locked to the Awka map:
+Slope bins are locked to the Awka study classes:
 
 | Bin | Slope | Map class |
 | --- | --- | --- |
@@ -125,6 +131,22 @@ Those two fields are unset. Until a netlist is taped out and a circuit ID is wri
 
 The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761`. Docs have described `TAPEOUT_FEE()` as 0.0013 OKB plus gas. That fee is not paid from this repo. A shared processor is not assumed.
 
+## Risk escrow
+
+`PlotPassEscrow` locks native OKB (or an ERC-20) against packed bins, a beneficiary, a maximum class (0–3), and a deadline. `claim()` is a state-changing call that reads TapeOut `eval()` as a view. If the returned class is at or under the cap, the funds go to the beneficiary; otherwise they are refunded to the depositor. After the deadline, `claim()` always refunds, even if the class would have released. The contract is reentrancy-safe and follows checks-effects-interactions.
+
+`PlotPassCertificate` is a minimal ERC-721. `mint(packedBins)` calls the same `eval()` and stores the circuit ID, the bins, the score and the class.
+
+Foundry tests in `contracts/test` use a `MockProcessor` that mirrors `js/circuit.js`. They cover all 512 inputs, a Palisades High-cap release, a Moderate-cap refund, a deadline refund, an ERC-20 lock, and a reentrancy attempt on `claim`.
+
+```bash
+cd contracts && forge test
+```
+
+The Check and Certificate pages have a **Lock a demo deposit** panel: injected EIP-1193 wallet, add or switch to X Layer (196), High cap and Moderate cap buttons, then claim or mint. Until `CFG.escrow` and `CFG.certificate` in `js/escrow.js` are set, the panel is clearly labelled mock mode and does not send a transaction.
+
+Step-by-step tape-out and deploy notes, for Matt to sign from his own wallet, are in `DEPLOY.md`.
+
 ## Running it yourself
 
 ```bash
@@ -136,7 +158,7 @@ node circuit/build.mjs
 
 No install step. Map tiles come from OpenStreetMap at runtime and are off-chain. They are disclosed in the map attribution and in the disclaimer.
 
-To point Check at a live circuit later, set `processor`, `circuits`, and `circuitId` in `js/chain.js`. Leave them unset if you do not have one.
+To point Check at a live circuit later, set `processor`, `circuits`, and `circuitId` in `js/chain.js`, and the escrow / certificate addresses in `js/escrow.js`. Leave them unset if you do not have them. See `DEPLOY.md`.
 
 ## Project layout
 
@@ -148,9 +170,13 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 | `js/data.js` | Live fetches, bins, and the 2026-12-01 preset cache |
 | `js/circuit.js` | Reference model and LSB-first packing |
 | `js/chain.js` | Read-only `eval()` client and the mock fallback |
+| `js/escrow.js` | Wallet panel for lock, claim, and mint; mock until addresses are set |
+| `js/awka-map.js` | Live Awka case map, GLO-30 slope overlay, western-ridge pin |
+| `contracts/` | PlotPassEscrow, PlotPassCertificate, Foundry tests, and the deploy script |
+| `DEPLOY.md` | Tape-out and deploy steps for Matt to sign |
 | `circuit/plotpass-score.blif` | Netlist for tapeout.net |
 | `circuit/build.mjs` | Netlist builder and the 512-combination test |
-| `assets/awka-map-final.png` | The finished Awka South slope-and-buildings map |
+| `assets/awka-slope-overlay.png` | Cached GLO-30 slope overlay for the live Awka map (no buildings) |
 | `docs/demo-thumb.png` | The product still used in this README |
 | `vendor/leaflet/`, `fonts/` | Vendored map library and typefaces |
 
@@ -162,6 +188,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 - SoilGrids REST is often slow or empty. The bake used the ISRIC WMS GetFeatureInfo / GeoTIFF path. Overpass is often over capacity. Preset water distances were measured from OSM way geometry in official map extracts.
 - The disturbed / burn-scar flag is a manual toggle, not an official burn perimeter.
 - Rainfall is one calendar year (2025), not a design storm or a climate projection. Rain and water bin edges are provisional.
-- Until a circuit is taped out, scores come from the JavaScript reference model, not from `eval()`.
+- Until a circuit is taped out, scores come from the JavaScript reference model, not from `eval()`. The escrow and certificate contracts are tested locally and are not deployed from this repo.
+- The Awka slope overlay is a cached Copernicus GLO-30 raster recolored to PlotPass bins. It is not the live 90 m Check method, and it is not the published QGIS map. A click still scores through Open-Meteo 90 m.
 - OSM map tiles, and any live API call, are off-chain even when the scoring function later lives on X Layer. A DeWEB or GitHub Pages host does not make the inputs on-chain.
 - Untagged water in OSM is a gap. A successful query that finds no water within the search radius is shown as missing, not as "far from water," unless a measured distance was cached for that preset.

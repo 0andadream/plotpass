@@ -1,0 +1,56 @@
+{
+  "source": "Copernicus GLO-30, the same DEM as the November 2026 Awka South study (Nwalo Chiedozie). Recolored to PlotPass slope bins. No building footprints.",
+  "cached": "1 December 2026",
+  "crs": "EPSG:32632 rendered as a geographic image overlay",
+  "bounds": {
+    "south": 6.105917718998581,
+    "west": 6.9848124557874565,
+    "north": 6.276943829072102,
+    "east": 7.176497189776814
+  },
+  "corners": {
+    "nw": {
+      "lat": 6.276243136611372,
+      "lon": 6.9848124557874565
+    },
+    "ne": {
+      "lat": 6.276943829072102,
+      "lon": 7.175912620585181
+    },
+    "sw": {
+      "lat": 6.105917718998581,
+      "lon": 6.9854581710642085
+    },
+    "se": {
+      "lat": 6.10659925501715,
+      "lon": 7.176497189776814
+    }
+  },
+  "bins": [
+    {
+      "bin": 0,
+      "label": "0\u20135%",
+      "color": "#3F6F5B"
+    },
+    {
+      "bin": 1,
+      "label": "5\u201310%",
+      "color": "#C4A35A"
+    },
+    {
+      "bin": 2,
+      "label": "10\u201315%",
+      "color": "#C45C2C"
+    },
+    {
+      "bin": 3,
+      "label": "above 15%",
+      "color": "#8B1E1E"
+    }
+  ],
+  "preset": {
+    "name": "Awka western ridge",
+    "lat": 6.16792,
+    "lon": 7.0168
+  }
+}

@@ -113,6 +113,15 @@
       when: new Date().toISOString()
     };
     el("open-cert").href = "certificate.html?d=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+    if (window.PlotPass && PlotPass.escrow) {
+      PlotPass.escrow.setContext({
+        packedHex: result.inputHex,
+        score: result.score,
+        klass: result.klass,
+        label: result.label,
+        place: data.place || "Selected point"
+      });
+    }
   }
 
   function setCoords(lat, lon, moveMap) {
@@ -220,7 +229,30 @@
     document.querySelectorAll("[data-preset]").forEach((b) => {
       b.addEventListener("click", () => pickPreset(b.dataset.preset));
     });
-    pickPreset("palisades");
+    if (PlotPass.escrow) PlotPass.escrow.bind();
+    const params = new URLSearchParams(location.search);
+    const qLat = parseFloat(params.get("lat"));
+    const qLon = parseFloat(params.get("lon"));
+    const qPreset = params.get("preset");
+    const qDist = params.get("disturbed");
+    if (qDist === "0" || qDist === "false") {
+      state.disturbed = false;
+      el("disturbed").checked = false;
+    } else if (qDist === "1" || qDist === "true") {
+      state.disturbed = true;
+      el("disturbed").checked = true;
+    }
+    if (isFinite(qLat) && isFinite(qLon) && qLat >= -90 && qLat <= 90 && qLon >= -180 && qLon <= 180) {
+      state.preset = null;
+      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("is-on"));
+      setCoords(qLat, qLon, false);
+      if (state.map) state.map.setView([qLat, qLon], 14);
+      runCheck();
+    } else if (qPreset && D.PRESETS[qPreset]) {
+      pickPreset(qPreset);
+    } else {
+      pickPreset("palisades");
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

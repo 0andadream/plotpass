@@ -795,3 +795,139 @@ img { display: block; max-width: 100%; }
 .check-rail .toggle { margin: 6px 0 10px; }
 
 .check-rail .meter-val { white-space: normal; text-align: right; line-height: 1.25; max-width: 16em; }
+
+/* ——— Awka live map + typographic case tile ——— */
+.tile-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px 24px 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tile-stat-num {
+  font-family: "Source Serif Pro", Georgia, serif;
+  font-weight: 600;
+  font-size: 56px;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.tile-stat-sub {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #D4CFC5;
+  max-width: 18em;
+}
+.case-map {
+  height: 520px;
+  width: 100%;
+  border: 1px solid var(--hair);
+  margin: 20px 0 8px;
+  background: #E8E4DB;
+  z-index: 0;
+}
+.case-map-caption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0 0 28px;
+}
+.case-map-caption code { font-size: 12px; }
+.map-legend {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  padding: 10px 12px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  box-shadow: none;
+  min-width: 132px;
+}
+.map-legend strong {
+  display: block;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: 6px;
+}
+.map-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.ridge-flag {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.pin-dot.ridge {
+  background: var(--severe, #8B1E1E);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* ——— Risk escrow panel ——— */
+.escrow-panel {
+  margin: 22px 0 8px;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+}
+.escrow-panel h2 {
+  font-family: "Source Serif Pro", Georgia, serif;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.escrow-panel .place-note { margin: 0 0 12px; }
+.escrow-panel .check-tools { margin: 8px 0; }
+.escrow-status, .escrow-result {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 8px 0 0;
+}
+.escrow-result.is-mock { color: var(--ink); }
+.escrow-result strong { color: var(--ink); }
+.wallet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.wallet-row .addr {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+.mode-pill {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--hair);
+  padding: 2px 7px;
+  color: var(--ink-mute);
+}
+.mode-pill.is-live {
+  border-color: var(--low, #3F6F5B);
+  color: var(--low, #3F6F5B);
+}
+@media print {
+  .escrow-panel { display: none; }
+}

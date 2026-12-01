@@ -60,6 +60,34 @@
       </aside>
       <div class="meters" id="meters"></div>
       <ul class="src-list" id="sources"></ul>
+
+      <section class="escrow-panel" id="escrow-panel">
+        <p class="crumb">Risk escrow</p>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Lock a demo deposit</h2>
+          <span class="mode-pill" data-escrow-mode>Mock</span>
+        </div>
+        <p class="place-note">A small native-OKB deposit is locked against this plot’s packed bins and a maximum class. <code>claim()</code> reads TapeOut <code>eval()</code> as a view, then pays: class at or under the cap goes to the beneficiary; above the cap, or after the deadline, the depositor is refunded. This is a demo, not a legal escrow or an insurance product.</p>
+        <p class="place-note" id="escrow-context">Score a place to bind a deposit to packed bins.</p>
+        <div class="wallet-row">
+          <button type="button" class="btn-sm" id="btn-escrow-connect">Connect wallet</button>
+          <span class="addr" id="escrow-wallet"></span>
+        </div>
+        <div class="coord-row">
+          <label>Amount (OKB) <input id="escrow-amt" type="text" inputmode="decimal" value="0.01"></label>
+          <label>Beneficiary <input id="escrow-ben" type="text" placeholder="0x… or this wallet"></label>
+        </div>
+        <div class="check-tools">
+          <button type="button" class="btn-sm" id="btn-lock-high">Lock with High cap (class ≤ 2)</button>
+          <button type="button" class="btn-sm" id="btn-lock-mod">Lock with Moderate cap (class ≤ 1)</button>
+        </div>
+        <p class="place-note">On the Palisades preset (class High), a High cap should release to the beneficiary and a Moderate cap should refund the depositor — once a circuit is live. Until escrow and certificate addresses are set, this panel stays in mock mode and does not send a transaction.</p>
+        <div class="check-tools">
+          <button type="button" class="btn-sm" id="btn-escrow-claim" hidden>Claim</button>
+          <button type="button" class="btn-sm" id="btn-escrow-mint">Mint a certificate NFT (demo)</button>
+        </div>
+        <p class="escrow-result" id="escrow-result"></p>
+      </section>
     </aside>
   </div>
   <footer class="footer">
@@ -74,6 +102,7 @@
   <script src="js/circuit.js"></script>
   <script src="js/data.js"></script>
   <script src="js/chain.js"></script>
+  <script src="js/escrow.js"></script>
   <script src="js/app-check.js"></script>
 </body>
 </html>

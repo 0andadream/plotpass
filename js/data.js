@@ -368,9 +368,19 @@
     return part;
   }
 
+  function withBudget(promise, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error("request timed out")), ms);
+      promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+    });
+  }
+
   async function loadPoint(lat, lon, opt) {
     opt = opt || {};
     const baked = opt.baked || null;
+    /* Soil and water try several endpoints. If a preset has a cached measurement,
+       do not wait out every fallback before using it — 8 s is enough for a live hit. */
+    const budget = baked ? (opt.budget || 8000) : null;
     const tasks = {
       slope: fetchSlope(lat, lon),
       rain: fetchRain(lat, lon),
@@ -383,7 +393,7 @@
     }
     await Promise.all(Object.keys(tasks).map(async (k) => {
       try {
-        out[k] = await tasks[k];
+        out[k] = await (budget != null ? withBudget(tasks[k], budget) : tasks[k]);
       } catch (e) {
         out[k] = { status: "error", reason: (e && e.message) || String(e) };
       }

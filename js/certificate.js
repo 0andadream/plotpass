@@ -59,6 +59,18 @@
       ? "Scored by a TapeOut eval() on X Layer."
       : "Scored by the published JavaScript reference model. No circuit ID has been taped out yet.";
     document.title = (data.place || "Plot") + " — PlotPass certificate";
+    if (window.PlotPass && PlotPass.escrow) {
+      PlotPass.escrow.bind();
+      if (data.inputHex) {
+        PlotPass.escrow.setContext({
+          packedHex: data.inputHex,
+          score: data.score,
+          klass: data.klass,
+          label: data.label,
+          place: data.place || "Selected point"
+        });
+      }
+    }
   }
   load();
 })();
