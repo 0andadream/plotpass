@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a place — PlotPass</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="check.html">Check</a>
+      <a href="index.html#cases">Case studies</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+  <div class="check-shell">
+    <div id="map" role="application" aria-label="Map: click or drag the pin to pick a place"></div>
+    <aside class="check-rail">
+      <p class="crumb">Check</p>
+      <h1 class="page-title" style="font-size:32px;margin:4px 0 12px">Score a plot</h1>
+      <div class="check-tools">
+        <button type="button" class="btn-sm is-on" data-preset="palisades">Pacific Palisades</button>
+        <button type="button" class="btn-sm" data-preset="awka">Awka western ridge</button>
+      </div>
+      <div class="coord-row">
+        <label>Latitude <input id="lat" type="text" inputmode="decimal" value="34.04500"></label>
+        <label>Longitude <input id="lon" type="text" inputmode="decimal" value="-118.53250"></label>
+      </div>
+      <label class="toggle"><input id="disturbed" type="checkbox" checked> Disturbed / burn-scar flag (adds 2 to the score)</label>
+      <button type="button" class="btn-score" id="btn-score">Score this place</button>
+      <p class="status" id="status"></p>
+
+      <aside class="score-card" id="score-card" hidden>
+        <div class="card-top">
+          <div class="card-flag">Result</div>
+          <div class="pill" id="pill">—</div>
+        </div>
+        <h2 id="place-name">Selected point</h2>
+        <div class="coords" id="coords"></div>
+        <div class="card-rule"></div>
+        <div class="card-score">
+          <div class="score-num" id="score-num">—</div>
+          <div class="score-class" id="score-class"></div>
+        </div>
+        <div class="circuit">
+          <div class="circuit-row">
+            <div class="circuit-id" id="input-hex">—</div>
+            <div class="circuit-ex">9-bit input</div>
+          </div>
+          <p id="eval-mode"></p>
+        </div>
+        <div class="cert-actions">
+          <a class="btn-ghost" id="open-cert" href="certificate.html">Open certificate</a>
+        </div>
+      </aside>
+      <div class="meters" id="meters"></div>
+      <ul class="src-list" id="sources"></ul>
+    </aside>
+  </div>
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="method.html">Method</a>
+      · <a href="disclaimer.html">Disclaimer</a>
+      · <a href="check.html">Check a place</a>
+    </div>
+  </footer>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/circuit.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/chain.js"></script>
+  <script src="js/app-check.js"></script>
+</body>
+</html>

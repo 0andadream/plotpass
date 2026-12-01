@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificate — PlotPass</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="check.html">Check</a>
+      <a href="index.html#cases">Case studies</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+  <div class="wrap no-print" style="padding-bottom:0">
+    <p class="crumb">Certificate</p>
+    <div class="cert-actions">
+      <button type="button" class="btn-sm" onclick="window.print()">Print / save PDF</button>
+      <a class="btn-sm" href="check.html">Back to Check</a>
+    </div>
+  </div>
+  <article class="cert-sheet" id="sheet">
+    <p class="crumb">PlotPass certificate</p>
+    <h1 class="page-title" id="place">No result loaded</h1>
+    <p class="coords" id="coords"></p>
+    <p class="place-note" id="when"></p>
+    <div class="meters" id="meters"></div>
+    <div class="card-rule"></div>
+    <div class="card-score">
+      <div class="score-num" id="score-num">—</div>
+      <div class="score-class" id="score-class"></div>
+    </div>
+    <div class="circuit">
+      <div class="circuit-row">
+        <div class="circuit-id" id="input-hex">—</div>
+        <div class="circuit-ex" id="mode-tag">—</div>
+      </div>
+      <p id="eval-note"></p>
+    </div>
+    <p class="place-note" style="margin-top:18px">Fetching and binning happen off-chain. Only the scoring function is intended to run as a TapeOut circuit. This is not a survey, legal opinion, or insurance rating. See the <a href="disclaimer.html">disclaimer</a>.</p>
+  </article>
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="method.html">Method</a>
+      · <a href="disclaimer.html">Disclaimer</a>
+      · <a href="check.html">Check a place</a>
+    </div>
+  </footer>
+  <script src="js/circuit.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/certificate.js"></script>
+</body>
+</html>

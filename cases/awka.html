@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awka South LGA — PlotPass</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="../index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="../check.html">Check</a>
+      <a href="../index.html#cases">Case studies</a>
+      <a href="../method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+
+  <div class="wrap">
+    <p class="crumb">Case study · Anambra State, Nigeria</p>
+    <h1 class="page-title">Awka South LGA</h1>
+    <div class="prose">
+      <p>This case uses Matt’s finished slope-and-buildings map of Awka South (Nwalo Chiedozie, November 2026). The four slope classes on that map are the bins the PlotPass circuit uses: 0–5%, 5–10%, 10–15%, and above 15%.</p>
+      <figure class="figure">
+        <img src="../assets/awka-map-web.jpg" alt="Terrain and erosion risk map of Awka South LGA, with buildings over steep slopes highlighted">
+        <figcaption>Final map: Copernicus GLO-30, Microsoft building footprints, Awka South LGA boundary. 1,161 of 62,677 mapped buildings (1.85%) fall on slopes above 15%.</figcaption>
+      </figure>
+      <h2>The finding that matters</h2>
+      <p><strong>1,161 (1.85%) of 62,677 mapped buildings</strong> sit on slopes above 15%. Most of the LGA is gentle. The risk is a thin steep fringe, not a uniformly hazardous district — which is why a point check at the LGA centre will usually come back flat, and why the map, not a single coordinate, is the right way to tell the story.</p>
+      <p>The Awka preset in Check is not the flat LGA centre. It sits on a western ridge / escarpment at <strong>6.16792°N, 7.01680°E</strong>, in a cluster of mapped buildings that already fall on slopes above 15% on Matt’s GLO-30 map. Open-Meteo 90 m at that point (1 December 2026) gives an elevation of 188 m and a Horn slope of <strong>17.03%</strong> — bin 3, the same steep class as those red dots. Calendar-year 2025 rainfall was <strong>1,661.7 mm</strong> (bin 3). SoilGrids 0–5 cm at the cell that contains the pin is sandy loam (sand 64.7%, silt 18.2%, clay 17.1%, bin 2). The nearest OSM water body is <strong>3,542 m</strong> away (way 332243424), so water is bin 0. The disturbed flag is off. Those values are cached for the preset and used only if a live call fails.</p>
+      <p>The score is <code>2×3 + 3 + 2 + 0 + 0 = 11</code>, class High — steep slope and a wet year, not a burn scar and not a claim that the whole LGA is steep.</p>
+      <h2>Why the bins are locked to this map</h2>
+      <p>Using different slope breaks on the circuit than on the published map would make the Awka case and the live score talk past each other. Bin 3 is “above 15%,” the same steep class that holds those 1,161 buildings.</p>
+      <p><a href="../check.html">Open the Awka centre in Check</a> · <a href="palisades.html">Pacific Palisades case</a></p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="../method.html">Method</a>
+      · <a href="../disclaimer.html">Disclaimer</a>
+      · <a href="../check.html">Check a place</a>
+    </div>
+  </footer>
+</body>
+</html>

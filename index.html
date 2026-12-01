@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlotPass — On-chain erosion risk</title>
+  <link rel="stylesheet" href="css/styles.css">
+  
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="check.html">Check</a>
+      <a href="index.html#cases">Case studies</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-fade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">On-chain land risk</p>
+        <h1>Click a place. A public X Layer circuit scores the erosion risk.</h1>
+        <p class="dek">Slope, soil, rainfall and distance to water are read from public data, then scored by a TapeOut circuit on X Layer that anyone can re-run.</p>
+        <div class="cta-row">
+          <a class="btn-primary" href="check.html">Check a place</a>
+          <a class="btn-ghost" href="method.html">How the circuit works</a>
+        </div>
+      </div>
+
+      <aside class="score-card" aria-label="Preset result for Pacific Palisades">
+        <div class="card-top">
+          <div class="card-flag">Preset result</div>
+          <div class="pill high">High</div>
+        </div>
+        <h2>Pacific Palisades</h2>
+        <div class="coords">34.0450°N&ensp;118.5325°W</div>
+        <p class="place-note">Santa Monica Mountains · post-wildfire</p>
+
+        <div class="meters">
+          <div class="meter">
+            <div class="meter-label">Slope</div>
+            <div class="meter-val">12.9% · 10–15%</div>
+            <div class="track b2" title="Bin 2 of 3"><i></i></div>
+          </div>
+          <div class="meter">
+            <div class="meter-label">Soil</div>
+            <div class="meter-val">Loam · clay 25%</div>
+            <div class="track b1" title="Bin 1 of 3"><i></i></div>
+          </div>
+          <div class="meter">
+            <div class="meter-label">Rainfall</div>
+            <div class="meter-val">588 mm / 2025</div>
+            <div class="track b0" title="Bin 0 of 3"><i></i></div>
+          </div>
+          <div class="meter">
+            <div class="meter-label">Water</div>
+            <div class="meter-val">91 m · Temescal Creek</div>
+            <div class="track b2" title="Bin 2 of 3"><i></i></div>
+          </div>
+        </div>
+
+        <div class="card-rule"></div>
+
+        <div class="card-score">
+          <div class="score-num">9 <small>/ 17</small></div>
+          <div class="score-class">Class High</div>
+        </div>
+
+        <div class="circuit">
+          <div class="circuit-row">
+            <div class="circuit-id">score = 2×2 + 0 + 1 + 2 + 2</div>
+            <div class="circuit-ex">Local mock</div>
+          </div>
+          <p>Cached from Open-Meteo, SoilGrids and OpenStreetMap, 1 December 2026. Soil is the nearest SoilGrids cell with a mean (778 m from the pin). Burn-scar flag on. Not a live on-chain eval() yet.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sources" aria-label="Data sources">
+    <div class="label">Sources</div>
+    <div class="source-list">
+      <span>Open-Meteo elevation (90 m)</span>
+      <span>Open-Meteo archive rainfall</span>
+      <span>SoilGrids</span>
+      <span>OpenStreetMap Overpass</span>
+      <span>TapeOut circuit on X Layer</span>
+    </div>
+  </section>
+
+  <section class="cases" id="cases">
+    <div class="cases-head">
+      <h2>Case studies</h2>
+      <p>Two places the score has to be honest about: a recently burned Los Angeles hillside, and a Nigerian LGA where most buildings sit on gentle slopes but a sliver already sit above 15%.</p>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="cases/palisades.html">
+        <div class="tile-img"><img src="assets/tile-palisades.png" alt="Hillshade of the Pacific Palisades coast"></div>
+        <div class="tile-body">
+          <div class="tile-kicker">Los Angeles</div>
+          <h3>Pacific Palisades</h3>
+          <p>Post-wildfire slopes in the Santa Monica Mountains. The 90 m slope at the example point is 12.9% (bin 2). With a nearby creek, loam soil and the burn flag, the score is 9, class High.</p>
+          <span class="tile-link">Read the case</span>
+        </div>
+      </a>
+      <a class="tile awka" href="cases/awka.html">
+        <div class="tile-img"><img src="assets/tile-awka.jpg" alt="Awka South slope and building-risk map"></div>
+        <div class="tile-body">
+          <div class="tile-kicker">Anambra State, Nigeria</div>
+          <h3>Awka South LGA</h3>
+          <p>The Check preset sits on a western ridge where buildings already occupy slopes above 15%. Across the LGA, 1,161 of 62,677 mapped buildings (1.85%) sit in that steep class.</p>
+          <span class="tile-link">Read the case</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="method.html">Method</a>
+      · <a href="disclaimer.html">Disclaimer</a>
+      · <a href="check.html">Check a place</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,610 @@
+# PlotPass erosion-risk scoring circuit
+# score = 2*slope + rain + soil + water + 2*disturbed
+# class: 0=Low(0-4) 1=Moderate(5-8) 2=High(9-12) 3=Severe(13-17)
+# Import this BLIF into the tapeout.net canvas, then tape out on an X Layer processor.
+.model plotpass_score
+.inputs s0 s1 r0 r1 t0 t1 w0 w1 d
+.outputs y0 y1 y2 y3 y4 c0 c1
+.names const0
+.names const1
+1
+.names s0 r1 n11
+0- 1
+-0 1
+.names s0 n11 n12
+0- 1
+-0 1
+.names r1 n11 n13
+0- 1
+-0 1
+.names n12 n13 n14
+0- 1
+-0 1
+.names s0 r1 n15
+0- 1
+-0 1
+.names n15 n15 n16
+0- 1
+-0 1
+.names s1 n16 n17
+0- 1
+-0 1
+.names s1 n17 n18
+0- 1
+-0 1
+.names n16 n17 n19
+0- 1
+-0 1
+.names n18 n19 n20
+0- 1
+-0 1
+.names s1 n16 n21
+0- 1
+-0 1
+.names n21 n21 n22
+0- 1
+-0 1
+.names r0 t0 n23
+0- 1
+-0 1
+.names r0 n23 n24
+0- 1
+-0 1
+.names t0 n23 n25
+0- 1
+-0 1
+.names n24 n25 n26
+0- 1
+-0 1
+.names r0 t0 n27
+0- 1
+-0 1
+.names n27 n27 n28
+0- 1
+-0 1
+.names n14 t1 n29
+0- 1
+-0 1
+.names n14 n29 n30
+0- 1
+-0 1
+.names t1 n29 n31
+0- 1
+-0 1
+.names n30 n31 n32
+0- 1
+-0 1
+.names n32 n28 n33
+0- 1
+-0 1
+.names n32 n33 n34
+0- 1
+-0 1
+.names n28 n33 n35
+0- 1
+-0 1
+.names n34 n35 n36
+0- 1
+-0 1
+.names n14 t1 n37
+0- 1
+-0 1
+.names n37 n37 n38
+0- 1
+-0 1
+.names n32 n28 n39
+0- 1
+-0 1
+.names n39 n39 n40
+0- 1
+-0 1
+.names n38 n38 n41
+0- 1
+-0 1
+.names n40 n40 n42
+0- 1
+-0 1
+.names n41 n42 n43
+0- 1
+-0 1
+.names n20 n43 n44
+0- 1
+-0 1
+.names n20 n44 n45
+0- 1
+-0 1
+.names n43 n44 n46
+0- 1
+-0 1
+.names n45 n46 n47
+0- 1
+-0 1
+.names n20 n43 n48
+0- 1
+-0 1
+.names n48 n48 n49
+0- 1
+-0 1
+.names n22 n49 n50
+0- 1
+-0 1
+.names n22 n50 n51
+0- 1
+-0 1
+.names n49 n50 n52
+0- 1
+-0 1
+.names n51 n52 n53
+0- 1
+-0 1
+.names n22 n49 n54
+0- 1
+-0 1
+.names n54 n54 n55
+0- 1
+-0 1
+.names n26 w0 n56
+0- 1
+-0 1
+.names n26 n56 n57
+0- 1
+-0 1
+.names w0 n56 n58
+0- 1
+-0 1
+.names n57 n58 n59
+0- 1
+-0 1
+.names n26 w0 n60
+0- 1
+-0 1
+.names n60 n60 n61
+0- 1
+-0 1
+.names n36 w1 n62
+0- 1
+-0 1
+.names n36 n62 n63
+0- 1
+-0 1
+.names w1 n62 n64
+0- 1
+-0 1
+.names n63 n64 n65
+0- 1
+-0 1
+.names n65 n61 n66
+0- 1
+-0 1
+.names n65 n66 n67
+0- 1
+-0 1
+.names n61 n66 n68
+0- 1
+-0 1
+.names n67 n68 n69
+0- 1
+-0 1
+.names n36 w1 n70
+0- 1
+-0 1
+.names n70 n70 n71
+0- 1
+-0 1
+.names n65 n61 n72
+0- 1
+-0 1
+.names n72 n72 n73
+0- 1
+-0 1
+.names n71 n71 n74
+0- 1
+-0 1
+.names n73 n73 n75
+0- 1
+-0 1
+.names n74 n75 n76
+0- 1
+-0 1
+.names n47 n76 n77
+0- 1
+-0 1
+.names n47 n77 n78
+0- 1
+-0 1
+.names n76 n77 n79
+0- 1
+-0 1
+.names n78 n79 n80
+0- 1
+-0 1
+.names n47 n76 n81
+0- 1
+-0 1
+.names n81 n81 n82
+0- 1
+-0 1
+.names n53 n82 n83
+0- 1
+-0 1
+.names n53 n83 n84
+0- 1
+-0 1
+.names n82 n83 n85
+0- 1
+-0 1
+.names n84 n85 n86
+0- 1
+-0 1
+.names n53 n82 n87
+0- 1
+-0 1
+.names n87 n87 n88
+0- 1
+-0 1
+.names n55 n88 n89
+0- 1
+-0 1
+.names n55 n89 n90
+0- 1
+-0 1
+.names n88 n89 n91
+0- 1
+-0 1
+.names n90 n91 n92
+0- 1
+-0 1
+.names n55 n88 n93
+0- 1
+-0 1
+.names n93 n93 n94
+0- 1
+-0 1
+.names n69 d n95
+0- 1
+-0 1
+.names n69 n95 n96
+0- 1
+-0 1
+.names d n95 n97
+0- 1
+-0 1
+.names n96 n97 n98
+0- 1
+-0 1
+.names n69 d n99
+0- 1
+-0 1
+.names n99 n99 n100
+0- 1
+-0 1
+.names n80 n100 n101
+0- 1
+-0 1
+.names n80 n101 n102
+0- 1
+-0 1
+.names n100 n101 n103
+0- 1
+-0 1
+.names n102 n103 n104
+0- 1
+-0 1
+.names n80 n100 n105
+0- 1
+-0 1
+.names n105 n105 n106
+0- 1
+-0 1
+.names n86 n106 n107
+0- 1
+-0 1
+.names n86 n107 n108
+0- 1
+-0 1
+.names n106 n107 n109
+0- 1
+-0 1
+.names n108 n109 n110
+0- 1
+-0 1
+.names n86 n106 n111
+0- 1
+-0 1
+.names n111 n111 n112
+0- 1
+-0 1
+.names n92 n112 n113
+0- 1
+-0 1
+.names n92 n113 n114
+0- 1
+-0 1
+.names n112 n113 n115
+0- 1
+-0 1
+.names n114 n115 n116
+0- 1
+-0 1
+.names n92 n112 n117
+0- 1
+-0 1
+.names n117 n117 n118
+0- 1
+-0 1
+.names n94 n118 n119
+0- 1
+-0 1
+.names n94 n119 n120
+0- 1
+-0 1
+.names n118 n119 n121
+0- 1
+-0 1
+.names n120 n121 n122
+0- 1
+-0 1
+.names n94 n118 n123
+0- 1
+-0 1
+.names n123 n123 n124
+0- 1
+-0 1
+.names n116 n116 n125
+0- 1
+-0 1
+.names n110 n125 n126
+0- 1
+-0 1
+.names n126 n126 n127
+0- 1
+-0 1
+.names n116 n116 n128
+0- 1
+-0 1
+.names n127 n127 n129
+0- 1
+-0 1
+.names n128 n129 n130
+0- 1
+-0 1
+.names n110 n110 n131
+0- 1
+-0 1
+.names n125 n131 n132
+0- 1
+-0 1
+.names n132 n132 n133
+0- 1
+-0 1
+.names n133 n104 n134
+0- 1
+-0 1
+.names n134 n134 n135
+0- 1
+-0 1
+.names n98 n135 n136
+0- 1
+-0 1
+.names n136 n136 n137
+0- 1
+-0 1
+.names n130 n130 n138
+0- 1
+-0 1
+.names n137 n137 n139
+0- 1
+-0 1
+.names n138 n139 n140
+0- 1
+-0 1
+.names n98 n98 n141
+0- 1
+-0 1
+.names n135 n141 n142
+0- 1
+-0 1
+.names n142 n142 n143
+0- 1
+-0 1
+.names n59 n143 n144
+0- 1
+-0 1
+.names n144 n144 n145
+0- 1
+-0 1
+.names n140 n140 n146
+0- 1
+-0 1
+.names n145 n145 n147
+0- 1
+-0 1
+.names n146 n147 n148
+0- 1
+-0 1
+.names n59 n59 n149
+0- 1
+-0 1
+.names n143 n149 n150
+0- 1
+-0 1
+.names n150 n150 n151
+0- 1
+-0 1
+.names n116 n116 n152
+0- 1
+-0 1
+.names n152 n110 n153
+0- 1
+-0 1
+.names n153 n153 n154
+0- 1
+-0 1
+.names n104 n154 n155
+0- 1
+-0 1
+.names n155 n155 n156
+0- 1
+-0 1
+.names n116 n116 n157
+0- 1
+-0 1
+.names n156 n156 n158
+0- 1
+-0 1
+.names n157 n158 n159
+0- 1
+-0 1
+.names n104 n104 n160
+0- 1
+-0 1
+.names n154 n160 n161
+0- 1
+-0 1
+.names n161 n161 n162
+0- 1
+-0 1
+.names n98 n162 n163
+0- 1
+-0 1
+.names n163 n163 n164
+0- 1
+-0 1
+.names n159 n159 n165
+0- 1
+-0 1
+.names n164 n164 n166
+0- 1
+-0 1
+.names n165 n166 n167
+0- 1
+-0 1
+.names n98 n98 n168
+0- 1
+-0 1
+.names n162 n168 n169
+0- 1
+-0 1
+.names n169 n169 n170
+0- 1
+-0 1
+.names n59 n170 n171
+0- 1
+-0 1
+.names n171 n171 n172
+0- 1
+-0 1
+.names n167 n167 n173
+0- 1
+-0 1
+.names n172 n172 n174
+0- 1
+-0 1
+.names n173 n174 n175
+0- 1
+-0 1
+.names n59 n59 n176
+0- 1
+-0 1
+.names n170 n176 n177
+0- 1
+-0 1
+.names n177 n177 n178
+0- 1
+-0 1
+.names n116 n116 n179
+0- 1
+-0 1
+.names n179 n110 n180
+0- 1
+-0 1
+.names n180 n180 n181
+0- 1
+-0 1
+.names n181 n104 n182
+0- 1
+-0 1
+.names n182 n182 n183
+0- 1
+-0 1
+.names n98 n183 n184
+0- 1
+-0 1
+.names n184 n184 n185
+0- 1
+-0 1
+.names n116 n116 n186
+0- 1
+-0 1
+.names n185 n185 n187
+0- 1
+-0 1
+.names n186 n187 n188
+0- 1
+-0 1
+.names n98 n98 n189
+0- 1
+-0 1
+.names n183 n189 n190
+0- 1
+-0 1
+.names n190 n190 n191
+0- 1
+-0 1
+.names n59 n191 n192
+0- 1
+-0 1
+.names n192 n192 n193
+0- 1
+-0 1
+.names n188 n188 n194
+0- 1
+-0 1
+.names n193 n193 n195
+0- 1
+-0 1
+.names n194 n195 n196
+0- 1
+-0 1
+.names n59 n59 n197
+0- 1
+-0 1
+.names n191 n197 n198
+0- 1
+-0 1
+.names n198 n198 n199
+0- 1
+-0 1
+.names n175 n175 n200
+0- 1
+-0 1
+.names n148 n200 n201
+0- 1
+-0 1
+.names n201 n201 n202
+0- 1
+-0 1
+.names n202 n202 n203
+0- 1
+-0 1
+.names n196 n196 n204
+0- 1
+-0 1
+.names n203 n204 n205
+0- 1
+-0 1
+.names n59 y0
+1 1
+.names n98 y1
+1 1
+.names n104 y2
+1 1
+.names n110 y3
+1 1
+.names n116 y4
+1 1
+.names n205 c0
+1 1
+.names n175 c1
+1 1
+.end

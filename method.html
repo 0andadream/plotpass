@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method — PlotPass</title>
+  <link rel="stylesheet" href="css/styles.css">
+  
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="check.html">Check</a>
+      <a href="index.html#cases">Case studies</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+
+  <div class="wrap">
+    <p class="crumb">Method</p>
+    <h1 class="page-title">How a place is scored</h1>
+    <div class="prose">
+      <p>PlotPass splits the work in two. Public raster and map services are read in the browser and reduced to coarse bins. A small combinational TapeOut circuit on X Layer (or, until tape-out, a matching JavaScript reference model) turns those bins into a 5-bit score and a 2-bit class. Anyone who has the bins can re-run the function.</p>
+
+      <h2>Slope</h2>
+      <p>A 3×3 elevation grid is requested from the <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo Elevation API</a> (Copernicus GLO-90, 90 m). Slope percent is computed with Horn’s formula. Bins match the Awka South map classes:</p>
+      <table>
+        <thead><tr><th>Bin</th><th>Slope</th><th>Map class</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0–5%</td><td>Flat</td></tr>
+          <tr><td>1</td><td>5–10%</td><td>Gentle</td></tr>
+          <tr><td>2</td><td>10–15%</td><td>Moderate</td></tr>
+          <tr><td>3</td><td>Above 15%</td><td>Steep</td></tr>
+        </tbody>
+      </table>
+      <p>90 m data will under-read short, steep faces that a 30 m or 10 m DEM would catch. The live Check always uses this 90 m method so a certificate can be reproduced.</p>
+
+      <h2>Rainfall</h2>
+      <p>Daily precipitation is summed for the last full calendar year (2025) from the Open-Meteo archive. Provisional bins: &lt; 600 mm, 600–1,000 mm, 1,000–1,600 mm, and &gt; 1,600 mm.</p>
+
+      <h2>Soil</h2>
+      <p>SoilGrids 0–5 cm sand, silt and clay are requested from ISRIC. Texture is reduced to an erodibility bin. If the service times out, returns no mean (common on urban or coastal cells), or the fallback also fails, the meter is marked <strong>data missing</strong>. A missing soil value is never replaced with a quiet “low” bin.</p>
+
+      <h2>Distance to water</h2>
+      <p>OpenStreetMap waterways and water bodies are queried through Overpass, with mirrors if the main endpoint is over capacity. Provisional bins: &gt; 500 m, 150–500 m, 50–150 m, and &lt; 50 m. Untagged water is a real gap, not a safe “far from water” result, and is shown as missing when nothing is returned and the request did not clearly cover the area.</p>
+
+      <h2>The circuit</h2>
+      <p>Nine input bits — slope (2), rain (2), soil (2), water (2), disturbed (1) — produce</p>
+      <p><code>score = 2×slope + rain + soil + water + 2×disturbed</code></p>
+      <p>The score runs from 0 to 17 (5 bits). Class is 0 Low (0–4), 1 Moderate (5–8), 2 High (9–12), 3 Severe (13–17). Seven output bits, packed LSB-first per TapeOut convention. The netlist is 195 NAND gates after constant-folding; all 512 input combinations match the JavaScript reference. The BLIF at <code>circuit/plotpass-score.blif</code> is ready to import into tapeout.net.</p>
+      <p>The Pacific Palisades and Awka South presets carry cached slope, rain, soil and water values measured on 1 December 2026 from Open-Meteo, SoilGrids (ISRIC) and OpenStreetMap. Check always tries a live fetch first and uses the cache only when that fetch fails. Cached meters and the certificate are labelled “cached from &lt;source&gt;, &lt;date&gt;”. Nothing is filled in as a quiet low value.</p>
+      <p>Until a processor address and circuit ID exist, Check uses that same reference model and labels the result as a local mock. A later read-only <code>eval()</code> on X Layer (chain 196) will use the documented view call, selector <code>0x934d06ea</code>.</p>
+
+      <h2>What this is not</h2>
+      <p>It is not a cadastral survey, a geotechnical report, or advice about whether to buy, build, or insure. Map tiles are off-chain. See the <a href="disclaimer.html">disclaimer</a>.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="method.html">Method</a>
+      · <a href="disclaimer.html">Disclaimer</a>
+      · <a href="check.html">Check a place</a>
+    </div>
+  </footer>
+</body>
+</html>
