@@ -71,7 +71,7 @@ Class is 0 Low (0–4), 1 Moderate (5–8), 2 High (9–12), 3 Severe (13–17).
 ```mermaid
 flowchart TB
     OM["Open-Meteo elevation and archive rain"] --> Bins["Browser bins"]
-    SG["SoilGrids 0–5 cm, ISRIC"] --> Bins
+    SG["SoilGrids via ISRIC WMS / REST"] --> Bins
     OSM["OpenStreetMap water"] --> Bins
     Bins --> Ref["js/circuit.js reference model"]
     Ref --> Cert["Certificate"]
@@ -87,8 +87,8 @@ flowchart TB
 | --- | --- | --- |
 | Elevation / slope | 3×3 Open-Meteo 90 m grid, Horn slope percent | `js/data.js` |
 | Rainfall | Open-Meteo archive, calendar year 2025 | `js/data.js` |
-| Soil | SoilGrids 0–5 cm sand, silt, clay, with an ISRIC WMS fallback | `js/data.js` |
-| Water | OpenStreetMap Overpass, with mirrors; presets cache a measured way | `js/data.js` |
+| Soil | SoilGrids 0–5 cm sand, silt, clay via ISRIC WMS GetMap (GeoTIFF), with GetFeatureInfo and REST as fallbacks; nearest cell is labelled when the pin is empty | `js/data.js` |
+| Water | OpenStreetMap Overpass, raced across mirrors; Natural Earth 1:50m coastline / rivers / lakes as a labelled coarse fallback | `js/data.js` |
 | Reference model | The same function as the netlist, all 512 inputs | `js/circuit.js`, `circuit/build.mjs` |
 | Chain client | Read-only `eval(uint256,bytes)` on X Layer. Mock until a circuit ID exists | `js/chain.js` |
 | Risk escrow | Lock native OKB or an ERC-20 against packed bins and a max class; `claim()` reads `eval()` | `contracts/src/PlotPassEscrow.sol`, `js/escrow.js` |
@@ -189,7 +189,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 - This is not a cadastral survey, a geotechnical report, or advice about whether to buy, build, or insure. See `disclaimer.html`.
 - Elevation is Copernicus GLO-90 through Open-Meteo. A 30 m or 10 m DEM can read a much steeper slope on the same ridge. Check always uses the 90 m method so a certificate can be reproduced.
 - The Palisades pin cell has no SoilGrids mean. The cached soil value is the nearest cell with a mean, 778 m from the pin, and is labelled that way.
-- SoilGrids REST is often slow or empty. The bake used the ISRIC WMS GetFeatureInfo / GeoTIFF path. Overpass is often over capacity. Preset water distances were measured from OSM way geometry in official map extracts.
+- SoilGrids REST is often slow or empty. Live soil uses ISRIC WMS GetMap GeoTIFF first, then GetFeatureInfo and REST, and labels the distance when the nearest cell is not the pin. Overpass is often over capacity; mirrors are raced, and a bundled Natural Earth 1:50m layer is used only as a labelled coarse fallback. Preset water distances were measured from OSM way geometry in official map extracts.
 - The disturbed / burn-scar flag is a manual toggle, not an official burn perimeter.
 - Rainfall is one calendar year (2025), not a design storm or a climate projection. Rain and water bin edges are provisional.
 - Until a circuit is taped out, scores come from the JavaScript reference model, not from `eval()`. The escrow and certificate contracts are tested locally and are not deployed from this repo.

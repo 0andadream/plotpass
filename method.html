@@ -42,10 +42,10 @@
       <p>Daily precipitation is summed for the last full calendar year (2025) from the Open-Meteo archive. Provisional bins: &lt; 600 mm, 600–1,000 mm, 1,000–1,600 mm, and &gt; 1,600 mm.</p>
 
       <h2>Soil</h2>
-      <p>SoilGrids 0–5 cm sand, silt and clay are requested from ISRIC. Texture is reduced to an erodibility bin. If the service times out, returns no mean (common on urban or coastal cells), or the fallback also fails, the meter is marked <strong>data missing</strong>. A missing soil value is never replaced with a quiet “low” bin.</p>
+      <p>SoilGrids 0–5 cm sand, silt and clay are requested from ISRIC. The primary path is a WMS GetMap GeoTIFF; GetFeatureInfo and the SoilGrids REST API run as fallbacks, with short timeouts in parallel. If the pin cell has no mean (common on urban or coastal cells), the nearest cell with a value is used and its distance is labelled. If every path fails, the meter is marked <strong>data missing</strong>. A missing soil value is never replaced with a quiet “low” bin.</p>
 
       <h2>Distance to water</h2>
-      <p>OpenStreetMap waterways and water bodies are queried through Overpass, with mirrors if the main endpoint is over capacity. Provisional bins: &gt; 500 m, 150–500 m, 50–150 m, and &lt; 50 m. Untagged water is a real gap, not a safe “far from water” result, and is shown as missing when nothing is returned and the request did not clearly cover the area.</p>
+      <p>OpenStreetMap waterways and water bodies are queried through several Overpass mirrors in parallel, with a short timeout and a 2.5 km radius. The first mirror that returns geometry wins; a fast empty reply is not treated as “no water.” If Overpass does not answer in time, distance is measured to a bundled Natural Earth 1:50m coastline, river and lake layer and labelled <strong>coarse</strong>. Provisional bins: &gt; 500 m, 150–500 m, 50–150 m, and &lt; 50 m. A missing water value is never replaced with a quiet “far from water” bin.</p>
 
       <h2>The circuit</h2>
       <p>Nine input bits — slope (2), rain (2), soil (2), water (2), disturbed (1) — produce</p>

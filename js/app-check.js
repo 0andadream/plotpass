@@ -44,7 +44,7 @@
   function sourceRow(label, part) {
     let tag = "fail", text = "failed";
     if (!part) { tag = "fail"; text = "not fetched"; }
-    else if (part.status === "ok") { tag = "ok"; text = "live"; }
+    else if (part.status === "ok") { tag = "ok"; text = part.coarse ? "live · coarse" : "live"; }
     else if (part.status === "cached" || part.status === "baked") { tag = "baked"; text = "cached fallback"; }
     else if (part.status === "missing") { tag = "miss"; text = "no value"; }
     else { tag = "fail"; text = part.reason || "error"; }
@@ -73,8 +73,8 @@
     el("sources").innerHTML =
       sourceRow("Elevation / slope", s) +
       sourceRow("Rainfall archive", r) +
-      sourceRow("SoilGrids", t) +
-      sourceRow("Overpass (water)", w);
+      sourceRow("Soil", t) +
+      sourceRow("Water", w);
   }
 
   function renderScore(result, data) {
