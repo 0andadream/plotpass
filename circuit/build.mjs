@@ -253,8 +253,13 @@ export function buildCircuit() {
   const c0 = net.or(mid, gte13);
   const c1 = gte9;
 
-  const outputs = [...scoreBits, c0, c1];
-  return { net, outputs, nIn: NIN, nOut: 7 };
+  /* TapeOut eval() reads the last nOut element signals. Invert all seven
+     architectural outputs first, then invert them again, so the identity
+     bits are exactly the last seven signals in the netlist. */
+  const raw = [scoreBits[0], scoreBits[1], scoreBits[2], scoreBits[3], scoreBits[4], c0, c1];
+  const inverted = raw.map((id) => net.nand(id, id));
+  const hooked = inverted.map((id) => net.nand(id, id));
+  return { net, outputs: hooked, nIn: NIN, nOut: 7 };
 }
 
 export function toBlif({ net, outputs }) {

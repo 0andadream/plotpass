@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deploy — PlotPass</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="deploy-page">
+  <header class="nav">
+    <a class="wordmark" href="index.html"><span></span>PlotPass</a>
+    <nav class="nav-links">
+      <a href="check.html">Check</a>
+      <a href="index.html#cases">Case studies</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="badge">X Layer · TapeOut</div>
+  </header>
+
+  <div class="wrap">
+    <p class="crumb">Deploy</p>
+    <h1 class="page-title">Tape out and deploy from this wallet</h1>
+
+    <div class="prose deploy-intro">
+      <p>This page is for signing in an injected wallet — the OKX app’s dapp browser on a phone, or any wallet that injects <code>window.okxwallet</code> or <code>window.ethereum</code>. It talks to X Layer (chain 196) and will add or switch that chain if needed. It never asks for a private key.</p>
+      <p>tapeout.net’s canvas has no obvious BLIF import in that mobile browser, so this page calls <code>tapeout(bytes,uint32,uint32)</code> directly with the compiled 209-NAND netlist already in the repo. You do <em>not</em> have to create your own processor. Anyone who holds that CPU’s NAND can tape out. The default list is existing public processors with a zero mint price and a native 0.00066 OKB protocol fee. You can pick another, or paste addresses of a CPU you control.</p>
+      <p>Creating a new CPU is a different path: the factory now charges <strong>0.1 BEM</strong> (not native OKB). If this wallet holds no BEM, skip that route. Confirm every fee in the wallet before you approve it.</p>
+    </div>
+
+    <section class="deploy-card" id="step-connect">
+      <h2>1. Connect</h2>
+      <div class="wallet-row">
+        <button type="button" class="btn-primary" id="btn-deploy-connect">Connect wallet</button>
+        <button type="button" class="btn-sm" id="btn-deploy-refresh">Refresh fees</button>
+        <span class="addr mono" id="deploy-wallet-addr"></span>
+      </div>
+      <p class="deploy-status" id="deploy-wallet-status"></p>
+      <div class="deploy-balances">
+        <div><span>OKB</span><strong id="deploy-okb">—</strong></div>
+        <div><span>BEM</span><strong id="deploy-bem">—</strong></div>
+        <div><span>NAND</span><strong id="deploy-nand">—</strong></div>
+        <div><span>gas price</span><strong id="deploy-gasprice">—</strong></div>
+      </div>
+    </section>
+
+    <section class="deploy-card" id="step-cpu">
+      <h2>2. Choose a processor</h2>
+      <p class="deploy-note">These are existing public CPUs. You will not own them. Minting 209 NAND pays only the live protocol fee to the protocol, and tape-out pays <code>TAPEOUT_FEE()</code> exactly. Prefer a processor you control if you have one.</p>
+      <label class="deploy-label" for="deploy-cpu">Processor</label>
+      <select id="deploy-cpu"></select>
+      <div id="deploy-custom-box" hidden>
+        <label class="deploy-label" for="deploy-custom-circuits">Circuits address</label>
+        <input id="deploy-custom-circuits" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+        <label class="deploy-label" for="deploy-custom-trans">Transistors address (optional — read from the circuits contract if blank)</label>
+        <input id="deploy-custom-trans" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+      </div>
+      <p class="deploy-status" id="deploy-cpu-status"></p>
+      <p class="deploy-note" id="deploy-netlist-meta"></p>
+    </section>
+
+    <section class="deploy-card" id="step-budget">
+      <h2>3. Live budget</h2>
+      <p class="deploy-note">Estimates use <code>eth_estimateGas</code> and the current <code>eth_gasPrice</code> where possible. A 0.005 OKB demo lock is reserved and is not sent by this page.</p>
+      <div id="deploy-budget"></div>
+      <p class="deploy-status" id="deploy-budget-flag"></p>
+    </section>
+
+    <section class="deploy-card" id="step-mint">
+      <h2>4. Mint NAND</h2>
+      <p class="deploy-note">Burns nothing yet. You need 209 NAND on the chosen CPU (one per gate). <code>burnFrom</code> is only callable by the circuits contract, so no token approval is required for the later tape-out.</p>
+      <button type="button" class="btn-primary" id="btn-deploy-mint">Mint 209 NAND</button>
+      <p class="deploy-status" id="deploy-mint-status"></p>
+    </section>
+
+    <section class="deploy-card" id="step-tape">
+      <h2>5. Tape out</h2>
+      <p class="deploy-note">Calls <code>tapeout(netlist, 9, 7)</code> with the 1,463-byte NAND netlist (big-endian u24 cells, 14 identity gates so the last 7 signals are the architectural outputs). <code>msg.value</code> must equal the live <code>TAPEOUT_FEE()</code> exactly.</p>
+      <button type="button" class="btn-primary" id="btn-deploy-tape">Tape out plotpass-score</button>
+      <p class="deploy-status" id="deploy-tape-status"></p>
+    </section>
+
+    <section class="deploy-card" id="step-verify">
+      <h2>6. Verify <code>eval()</code></h2>
+      <p class="deploy-note">Read-only. Palisades packed input <code>0x9201</code> must return <code>0x49</code> (score 9, class High). Awka western ridge <code>0x2f00</code> must return <code>0x4b</code> (score 11, class High). An older note that said <code>0x6b</code> for Awka was a typo — that byte would be class Severe. Deploy stays blocked until both match.</p>
+      <button type="button" class="btn-primary" id="btn-deploy-verify">Verify Palisades and Awka</button>
+      <p class="deploy-status" id="deploy-verify-status"></p>
+    </section>
+
+    <section class="deploy-card" id="step-contracts">
+      <h2>7. Deploy the contracts</h2>
+      <p class="deploy-note">Bytecode is the <code>forge build --via-ir</code> artifact embedded in this page. Certificate constructor is <code>(evalTarget, circuitId, "plotpass-score.v1")</code>. Escrow is <code>(evalTarget, circuitId, certificate)</code>.</p>
+      <div class="deploy-actions">
+        <button type="button" class="btn-primary" id="btn-deploy-cert">Deploy PlotPassCertificate</button>
+        <button type="button" class="btn-primary" id="btn-deploy-escrow">Deploy PlotPassEscrow</button>
+      </div>
+      <p class="deploy-status" id="deploy-cert-status"></p>
+      <p class="deploy-status" id="deploy-escrow-status"></p>
+    </section>
+
+    <section class="deploy-card" id="step-results">
+      <h2>8. Addresses and transactions</h2>
+      <div id="deploy-results"></div>
+    </section>
+
+    <section class="deploy-card deploy-aside">
+      <h2>If you want your own CPU</h2>
+      <p>You do not need one to tape out. If you still want a processor you control (so you can set mint price to zero and keep supply), the live factory at <code>0x1f09DAeFA827f02CBb40967cc91b259763760761</code> charges <code>deployFee() = 0.1 BEM</code> to <code>createCPU</code>. The BEM token is <code>0x60e62Efa9405d6873C5deaBD4E6CC91c25363952</code>. Approve that fee, then call <code>createCPU</code>. Sending native OKB instead reverts. This page does not buy BEM or submit <code>createCPU</code> for you.</p>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div>PlotPass · a TapeOut circuit on X Layer</div>
+    <div>
+      <a href="method.html">Method</a>
+      · <a href="disclaimer.html">Disclaimer</a>
+      · <a href="DEPLOY.md">DEPLOY.md</a>
+    </div>
+  </footer>
+
+  <script src="js/deploy-artifacts.js"></script>
+  <script src="js/deploy.js"></script>
+</body>
+</html>

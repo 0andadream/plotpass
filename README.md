@@ -28,7 +28,7 @@ Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). `/` is the landing page, 
 node circuit/build.mjs
 ```
 
-You should see `"ok": true`, `"combinations": 512`, `"failures": 0`, and `"gates": 195`. That rebuilds `circuit/plotpass-score.blif`, the JSON netlist, and the circuit notes. It does not call a chain.
+You should see `"ok": true`, `"combinations": 512`, `"failures": 0`, and `"gates": 209`. That rebuilds `circuit/plotpass-score.blif`, the JSON netlist, and the circuit notes. It does not call a chain.
 
 On Check, the Pacific Palisades and Awka South presets always complete a score. Live APIs are tried first. If a live call fails, the preset falls back to values measured on 2026-12-01 and labels them `cached from <source>, 1 December 2026`. A missing source is never invented as a quiet low bin.
 
@@ -45,7 +45,7 @@ From a checkout:
 7. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
 8. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
 9. `cd contracts && forge test`. Confirm 24 tests passed, including all 512 mock `eval()` inputs, revoke, supersede, escrow binding and immutability.
-10. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 195 NAND gates.
+10. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 209 NAND gates.
 11. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
 
 Nothing in those steps signs a transaction or spends OKB.
@@ -75,7 +75,7 @@ flowchart TB
     OSM["OpenStreetMap water"] --> Bins
     Bins --> Ref["js/circuit.js reference model"]
     Ref --> Cert["Certificate"]
-    BLIF["circuit/plotpass-score.blif"] --> Canvas["tapeout.net"]
+    BLIF["circuit/plotpass-score.blif"] --> Canvas["deploy.html or tapeout.net"]
     Canvas --> Eval["X Layer eval, once a circuit ID exists"]
     Bins --> Eval
     Eval --> Cert
@@ -135,7 +135,7 @@ Slope bins are locked to the Awka study classes:
 
 Rain, for the last full calendar year: 0 if under 600 mm, 1 if 600–1,000 mm, 2 if 1,000–1,600 mm, 3 if above 1,600 mm. Water: 0 if farther than 500 m, 1 if 150–500 m, 2 if 50–150 m, 3 if under 50 m. Soil is a texture / erodibility bin from SoilGrids sand, silt and clay. The disturbed flag adds 2 to the score when it is on.
 
-Nine input bits, packed LSB first: slope (2), rain (2), soil (2), water (2), disturbed (1). Seven output bits: score (5), then class (2). After constant-folding the netlist is 195 NAND gates, 1,365 bytes. `circuit/build.mjs` checks every input combination against `js/circuit.js`. The BLIF at `circuit/plotpass-score.blif` is the import file for [tapeout.net](https://www.tapeout.net/).
+Nine input bits, packed LSB first: slope (2), rain (2), soil (2), water (2), disturbed (1). Seven output bits: score (5), then class (2). After constant-folding and 14 identity NAND hooks (so TapeOut `eval()` last-`nOut` signals are those seven bits) the netlist is 209 NAND gates, 1,463 bytes. `circuit/build.mjs` checks every input combination against `js/circuit.js`. The BLIF is at `circuit/plotpass-score.blif`. For a phone wallet, use [deploy.html](https://0andadream.github.io/plotpass/deploy.html) rather than the tapeout.net canvas.
 
 The Palisades preset packs to `0x9201`. The Awka western-ridge preset packs to `0x2f00`.
 
@@ -145,7 +145,7 @@ The Palisades preset packs to `0x9201`. The Awka western-ridge preset packs to `
 
 Those two fields are unset. Until a netlist is taped out and a circuit ID is written in, Check scores with the JavaScript reference and labels the result a local mock. A later on-chain score that disagrees with the reference is reported as a mismatch. The default path never calls `tapeout()`, never asks for a signature, and never sends OKB.
 
-The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761`. Docs have described `TAPEOUT_FEE()` as 0.0013 OKB plus gas. That fee is not paid from this repo. A shared processor is not assumed.
+The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761`. Live `TAPEOUT_FEE()` on 2 December 2026 was 0.0013 OKB exactly, plus a 0.00066 OKB native protocol fee to mint NAND on older public processors. Those fees are not paid from this repo. You do not need to own a processor to tape out. Creating a new CPU now costs 0.1 BEM, which this repo also does not buy or approve. A shared processor is not assumed; the signing page lists public CPUs as an explicit choice.
 
 ## Risk escrow
 
@@ -161,7 +161,7 @@ cd contracts && forge test
 
 The Check and Certificate pages have a **Lock a demo deposit** panel: injected EIP-1193 wallet, add or switch to X Layer (196), High cap and Moderate cap buttons, then claim or mint. Until `CFG.escrow` and `CFG.certificate` in `js/escrow.js` are set, the panel is clearly labelled mock mode and does not send a transaction.
 
-Step-by-step tape-out and deploy notes, for Matt to sign from his own wallet, are in `DEPLOY.md`.
+Step-by-step tape-out and deploy notes, for Matt to sign from his own wallet, are in `DEPLOY.md`. The signing page is [`deploy.html`](https://0andadream.github.io/plotpass/deploy.html) (GitHub Pages, not linked from the public nav).
 
 ## Running it yourself
 
@@ -174,13 +174,14 @@ node circuit/build.mjs
 
 No install step. Map tiles come from OpenStreetMap at runtime and are off-chain. They are disclosed in the map attribution and in the disclaimer.
 
-To point Check at a live circuit later, set `processor`, `circuits`, and `circuitId` in `js/chain.js`, and the escrow / certificate addresses in `js/escrow.js`. Leave them unset if you do not have them. See `DEPLOY.md`.
+To point Check at a live circuit later, set `processor`, `circuits`, and `circuitId` in `js/chain.js`, and the escrow / certificate addresses in `js/escrow.js`. Leave them unset if you do not have them. See `DEPLOY.md` and `deploy.html`.
 
 ## Project layout
 
 | Path | What it holds |
 | --- | --- |
 | `index.html`, `check.html`, `certificate.html` | Home, Check, printable certificate |
+| `deploy.html`, `js/deploy.js`, `js/deploy-artifacts.js` | Wallet page to tape out and deploy (not in the public nav) |
 | `cases/` | Palisades and Awka South case studies |
 | `method.html`, `disclaimer.html` | Method and disclaimer |
 | `js/data.js` | Live fetches, bins, and the 2026-12-01 preset cache |
@@ -192,7 +193,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 | `js/awka-map.js` | Live Awka case map, GLO-30 slope overlay, western-ridge pin |
 | `contracts/` | PlotPassEscrow, PlotPassCertificate, Foundry tests, and the deploy script |
 | `DEPLOY.md` | Tape-out and deploy steps for Matt to sign |
-| `circuit/plotpass-score.blif` | Netlist for tapeout.net |
+| `circuit/plotpass-score.blif` | Netlist (209 NAND). Prefer `deploy.html` over the tapeout.net canvas on mobile |
 | `circuit/build.mjs` | Netlist builder and the 512-combination test |
 | `assets/awka-slope-overlay.png` | Cached GLO-30 slope overlay for the live Awka map (no buildings) |
 | `docs/demo-thumb.png` | The product still used in this README |
