@@ -38,6 +38,23 @@ Live `eval()`: Palisades `0x9201` → `0x49` (score 9, class High). Awka western
 
 The public site is [0andadream.github.io/plotpass](https://0andadream.github.io/plotpass/). Signing notes are in `DEPLOY.md`.
 
+
+## Live demo transactions
+
+Broadcast on 2 December 2026 (Africa/Lagos) from the demo wallet [`0xD4f394B9296f1904A4dccceBF50ae4083398d873`](https://www.oklink.com/xlayer/address/0xD4f394B9296f1904A4dccceBF50ae4083398d873). Palisades uses the published bins `0x9201` (score 9, class High). Awka uses live Check bins `0x2f00` (score 11, class High). Each lock was 0.002 OKB. High-cap claims released; the Moderate-cap claim refunded. `verify(1)` returned `valid = true`.
+
+| Step | Time (Africa/Lagos) | Transaction |
+| --- | --- | --- |
+| Palisades High cap lock (deposit 1) | 08:58:59 | [`0xbec7fa…40a8`](https://www.oklink.com/xlayer/tx/0xbec7fa078cc90fad3606bf6eca447ff7872f650d8717bd8d2b1a8c622c8640a8) |
+| Claim — release | 08:59:03 | [`0x017ce3…6041`](https://www.oklink.com/xlayer/tx/0x017ce37914f9a89ed908c173675956acdb8b9117f69b6f4029675a3b62546041) |
+| Palisades Moderate cap lock (deposit 2) | 08:59:07 | [`0x096e58…79ad`](https://www.oklink.com/xlayer/tx/0x096e58efd858c0d7f4cf3d35f89b588977f4ff176f1d527387f2023336e379ad) |
+| Claim — refund | 08:59:09 | [`0x22bab7…4989`](https://www.oklink.com/xlayer/tx/0x22bab7ff47c15604be25befe73e1a06d27fab3c7b8a4809e9e9ba97aa0bc4989) |
+| Mint certificate, tokenId 1 | 08:59:11 | [`0x9349d2…9710`](https://www.oklink.com/xlayer/tx/0x9349d2b713bf21e1677bdc3924b8f66e35b50da4e958bcf408801abe24359710) |
+| Awka High cap lock (deposit 3) | 08:59:15 | [`0xa1b382…6562`](https://www.oklink.com/xlayer/tx/0xa1b382b8b32f9db27aa09f06d2767be77601dd1c40509f2017fea8b8bdfd6562) |
+| Claim — release | 08:59:19 | [`0x444693…81ab`](https://www.oklink.com/xlayer/tx/0x444693321dde051c8e3111e59215884d3010ab4126361d92d7738411edcc81ab) |
+
+`plotId` Palisades `0xef7b6eb547b76186881d06c611f39e8c015a6344dcfbb3f2eadb183cbdec0858`. Awka `0x94f5dd6b54c2d9688e3f4c281bbc0d54349d2f757d73da0e57ad289e761b5847`.
+
 ## Quickstart
 
 Python 3 for the site. Node.js only if you want to rebuild and test the circuit.
