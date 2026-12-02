@@ -22,7 +22,7 @@
     if (window.PlotPass && PlotPass.basemap) {
       PlotPass.basemap.add(map, { overlay: overlay, overlayName: "Slope overlay (GLO-30)" });
     } else {
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors · streets basemap, off-chain" }).addTo(map);
       overlay.addTo(map);
     }
 

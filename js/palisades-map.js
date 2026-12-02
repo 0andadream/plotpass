@@ -7,9 +7,9 @@
     const map = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: 20 })
       .setView([PRESET.lat, PRESET.lon], PRESET.zoom);
     if (window.PlotPass && PlotPass.basemap) PlotPass.basemap.add(map);
-    else L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      maxZoom: 20,
-      attribution: "© OpenStreetMap © CARTO · streets basemap, off-chain"
+    else L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap contributors · streets basemap, off-chain"
     }).addTo(map);
 
     const icon = L.divIcon({ className: "pin-dot", iconSize: [16, 16], iconAnchor: [8, 8] });

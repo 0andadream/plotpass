@@ -832,7 +832,7 @@ img { display: block; max-width: 100%; }
   max-width: 18em;
 }
 .case-map {
-  height: 520px;
+  height: 620px;
   width: 100%;
   border: 1px solid var(--hair);
   margin: 20px 0 8px;
