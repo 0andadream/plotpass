@@ -12,18 +12,19 @@
   function boot() {
     const el = document.getElementById("awka-map");
     if (!el || typeof L === "undefined") return;
-    const map = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: 18 })
-      .setView([6.19, 7.07], 12);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · tiles are off-chain'
-    }).addTo(map);
-
+    const map = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: 19 })
+      .setView([6.19, 7.07], 13);
     const overlay = L.imageOverlay("../assets/awka-slope-overlay.png", OVERLAY_BOUNDS, {
-      opacity: 0.62,
+      opacity: 0.55,
       interactive: false,
       alt: "Copernicus GLO-30 slope, PlotPass bins"
     }).addTo(map);
+    if (window.PlotPass && PlotPass.basemap) {
+      PlotPass.basemap.add(map, { overlay: overlay, overlayName: "Slope overlay (GLO-30)" });
+    } else {
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+      overlay.addTo(map);
+    }
 
     const legend = L.control({ position: "bottomleft" });
     legend.onAdd = function () {
@@ -48,8 +49,6 @@
       location.href = "../check.html?lat=" + lat + "&lon=" + lon + "&disturbed=0";
     });
 
-    /* Keep the overlay toggleable in case it hides a tile read. */
-    L.control.layers(null, { "Slope overlay (GLO-30)": overlay }, { collapsed: true }).addTo(map);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

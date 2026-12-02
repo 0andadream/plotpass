@@ -719,6 +719,20 @@ img { display: block; max-width: 100%; }
 /* Leaflet tweaks */
 .leaflet-container { font-family: Inter, system-ui, sans-serif; background: #e8e4db; }
 .leaflet-bar a { border-radius: 0 !important; }
+.leaflet-control-layers {
+  border-radius: 10px !important;
+  border: 1px solid var(--hair) !important;
+  box-shadow: 0 8px 20px rgba(26,26,24,0.08) !important;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+}
+.leaflet-control-layers-toggle { border-radius: 10px !important; }
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(244,241,234,0.92) !important;
+  color: var(--ink-mute);
+}
+
 .pin-dot {
   background: var(--rust);
   border: 2px solid var(--ink);

@@ -224,11 +224,9 @@
 
   function initMap() {
     const pal = D.PRESETS.palisades;
-    const map = L.map("map", { zoomControl: true, attributionControl: true }).setView([pal.lat, pal.lon], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · tiles are off-chain'
-    }).addTo(map);
+    const map = L.map("map", { zoomControl: true, attributionControl: true }).setView([pal.lat, pal.lon], 15);
+    if (window.PlotPass && PlotPass.basemap) PlotPass.basemap.add(map);
+    else L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: "© OpenStreetMap © CARTO" }).addTo(map);
     const icon = L.divIcon({ className: "pin-dot", iconSize: [16, 16], iconAnchor: [8, 8] });
     const pin = L.marker([pal.lat, pal.lon], { icon, draggable: true }).addTo(map);
     pin.on("dragend", () => {

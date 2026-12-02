@@ -29,7 +29,7 @@
       <p>Click any point on the live map to run a PlotPass check at that coordinate. The coloured overlay is Copernicus GLO-30 slope, cached and recolored to the four circuit bins — not the published QGIS map, and it does not draw buildings. The dark pin marks the Awka western-ridge preset.</p>
     </div>
     <div id="awka-map" class="case-map" role="application" aria-label="Live map of Awka South LGA. Click a point to score it."></div>
-    <p class="case-map-caption">OpenStreetMap tiles are off-chain. Overlay: Copernicus GLO-30 (the same DEM as the November 2026 study), PlotPass slope bins, cached 1 December 2026. The live check uses Open-Meteo 90&nbsp;m, not this 30&nbsp;m overlay. Study finding, as text only: <strong>1,161 (1.85%) of 62,677 mapped buildings</strong> sit on slopes above 15% (Nwalo Chiedozie, November 2026; Copernicus GLO-30, Microsoft footprints, Awka South LGA).</p>
+    <p class="case-map-caption">Streets basemap: CARTO Voyager on OpenStreetMap, off-chain (toggle OpenStreetMap in the layer control). Overlay: Copernicus GLO-30 (the same DEM as the November 2026 study), PlotPass slope bins, cached 1 December 2026. The live check uses Open-Meteo 90&nbsp;m, not this 30&nbsp;m overlay. Study finding, as text only: <strong>1,161 (1.85%) of 62,677 mapped buildings</strong> sit on slopes above 15% (Nwalo Chiedozie, November 2026; Copernicus GLO-30, Microsoft footprints, Awka South LGA).</p>
     <div class="prose">
       <h2>The finding that matters</h2>
       <p><strong>1,161 (1.85%) of 62,677 mapped buildings</strong> sit on slopes above 15%. Most of the LGA is gentle. The risk is a thin steep fringe, not a uniformly hazardous district — which is why a point check at the LGA centre will usually come back flat, and why a map you can click, not a single coordinate, is the right way to tell the story.</p>
@@ -50,6 +50,7 @@
     </div>
   </footer>
   <script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="../js/basemap.js"></script>
   <script src="../js/awka-map.js"></script>
 </body>
 </html>

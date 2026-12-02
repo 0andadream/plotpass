@@ -8,6 +8,7 @@
   <link rel="icon" href="../brand/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 </head>
 <body>
   <header class="nav">
@@ -30,6 +31,8 @@
         <img src="../assets/hero-palisades.png" alt="Paper hillshade and contours of the Palisades coast">
         <figcaption>Hillshade from a public DEM, used on the home page. The rust pin marks the example coordinate.</figcaption>
       </figure>
+      <div id="palisades-map" class="case-map" role="application" aria-label="Live street map of the Pacific Palisades example point."></div>
+      <p class="case-map-caption">Live streets basemap: CARTO Voyager on OpenStreetMap, off-chain (toggle OpenStreetMap in the layer control). The rust pin is 34.0450°N, 118.5325°W. Click the map to score a point in Check.</p>
       <h2>What the baked 90 m data actually says</h2>
       <p>On 1 December 2026 the Open-Meteo 90 m grid at this point gave an elevation of 85 m and a Horn slope of <strong>12.92%</strong> — bin 2 (10–15%), not the steep class. Calendar-year 2025 rainfall summed to <strong>587.8 mm</strong>, just under the 600 mm edge, so rain is bin 0.</p>
       <p>The SoilGrids cell that contains the pin has no mean (typical of this coastal / urban stretch). The nearest cell with a value is <strong>778 m</strong> north-east, at 34.0515°N, 118.5294°W: sand 44.2%, silt 31.2%, clay 24.7% (loam, bin 1). That is a real SoilGrids 0–5 cm mean from the ISRIC WMS, labelled on the certificate as a cached nearest cell — not a value invented for the pin itself.</p>
@@ -49,5 +52,8 @@
       · <a href="../check.html">Check a place</a>
     </div>
   </footer>
+  <script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="../js/basemap.js"></script>
+  <script src="../js/palisades-map.js"></script>
 </body>
 </html>
