@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="PlotPass">
+  <title>PlotPass</title>
+  <rect width="128" height="128" rx="28" fill="#F4F1EA"/>
+  <!-- plat diamond (rotated square) as a plot -->
+  <path d="M64 16L112 64L64 112L16 64Z" stroke="#1A1A18" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- inner NAND/gate lobe suggesting a circuit pass -->
+  <path d="M48 40H64C76 40 86 50 86 64C86 78 76 88 64 88H48V40Z" stroke="#1A1A18" stroke-width="3" stroke-linejoin="round"/>
+  <!-- two input traces -->
+  <path d="M30 52H48M30 76H48" stroke="#1A1A18" stroke-width="3" stroke-linecap="round"/>
+  <!-- output trace -->
+  <path d="M86 64H100" stroke="#1A1A18" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="100" cy="64" r="3.6" fill="#1A1A18"/>
+  <!-- rust pass mark in the gate window -->
+  <path d="M54 64L62 72L76 52" stroke="#C45C2C" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>

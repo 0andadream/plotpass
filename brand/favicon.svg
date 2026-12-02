@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="PlotPass">
+  <title>PlotPass</title>
+  <rect width="128" height="128" rx="28" fill="#F4F1EA"/>
+  <rect x="18" y="18" width="92" height="92" rx="14" stroke="#1A1A18" stroke-width="3.5"/>
+  <path d="M34 86C46 92 58 96 74 90C86 85 94 74 96 62" stroke="#3F6F5B" stroke-width="2.25" stroke-linecap="round"/>
+  <path d="M36 74C48 80 58 82 70 76C80 71 86 62 88 54" stroke="#3F6F5B" stroke-width="2.25" stroke-linecap="round"/>
+  <path d="M40 64C50 68 58 70 66 64C74 58 78 50 80 46" stroke="#3F6F5B" stroke-width="2.25" stroke-linecap="round"/>
+  <rect x="34" y="34" width="9" height="9" rx="1.2" fill="#1A1A18"/>
+  <path d="M38.5 34V19.8M34 38.5H19.8" stroke="#1A1A18" stroke-width="2.25" stroke-linecap="butt"/>
+  <path d="M68 84L80 96L104 66" stroke="#C45C2C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

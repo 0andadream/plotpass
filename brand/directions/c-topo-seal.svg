@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="PlotPass">
+  <title>PlotPass</title>
+  <rect width="128" height="128" rx="28" fill="#F4F1EA"/>
+  <circle cx="64" cy="64" r="46" stroke="#1A1A18" stroke-width="3.5"/>
+  <!-- irregular topo rings, slightly offset like a hillside -->
+  <path d="M64 32C80 34 94 46 94 64C94 84 80 96 64 94C48 92 34 80 34 64C34 48 48 34 64 32Z" stroke="#3F6F5B" stroke-width="2"/>
+  <path d="M64 42C74 43 84 52 84 64C84 78 74 85 64 84C54 83 44 74 44 64C44 52 54 43 64 42Z" stroke="#3F6F5B" stroke-width="2" opacity="0.85"/>
+  <path d="M62 50C70 51 76 56 76 64C76 72 70 76 62 75C54 74 50 70 50 64C50 56 54 51 62 50Z" stroke="#3F6F5B" stroke-width="2" opacity="0.7"/>
+  <!-- rust check over the center, a little like a survey tick -->
+  <path d="M50 65L59 74L80 50" stroke="#C45C2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>

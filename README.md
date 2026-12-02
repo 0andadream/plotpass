@@ -4,6 +4,8 @@
 
 ## Look
 
+![PlotPass mark: a plot boundary, hillside contours, a circuit pad, and a rust pass check](brand/plotpass-mark-512.png)
+
 ![PlotPass home: a circuit decides whether money moves; a Palisades point scores 9, class High](docs/demo-thumb.png)
 
 Programmable trust for real-world assets. Land due diligence still lives in off-chain reports you have to take on trust. PlotPass reads public slope, soil, rainfall and distance to water, reduces them to coarse bins, and turns them into an environmental site-risk screening score with a TapeOut circuit on X Layer. It is not a universal land-safety rating. `eval()` is a free view. Risk Escrow settles only if the class is at or under a cap — or refunds if it is not. A lending, insurance, or tokenized-land protocol can gate on the certificate. No human committee decides; the circuit runs the agreed rules against disclosed inputs. Data is fetched off-chain and disclosed with its sources.

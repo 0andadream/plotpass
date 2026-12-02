@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="PlotPass">
+  <title>PlotPass</title>
+  <rect width="128" height="128" rx="28" fill="#F4F1EA"/>
+  <!-- plot boundary -->
+  <rect x="18" y="18" width="92" height="92" rx="14" stroke="#1A1A18" stroke-width="3.5"/>
+  <!-- contour lines -->
+  <path d="M32 78C42 70 52 86 64 74C76 62 86 70 96 64" stroke="#3F6F5B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M32 90C44 80 54 96 66 86C78 76 88 84 96 78" stroke="#3F6F5B" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M36 64C46 56 56 68 68 58C78 50 88 56 94 52" stroke="#3F6F5B" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+  <!-- circuit node, NW -->
+  <circle cx="40" cy="40" r="4.2" fill="#1A1A18"/>
+  <path d="M40 36.2V30M36.2 40H30" stroke="#1A1A18" stroke-width="2" stroke-linecap="round"/>
+  <!-- rust pass check, built from two traces -->
+  <path d="M70 86L80 96L102 68" stroke="#C45C2C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>
