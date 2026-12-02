@@ -1,5 +1,22 @@
 # Deploy PlotPass on X Layer
 
+## Status — live (2 December 2026, Africa/Lagos)
+
+Matt signed the four transactions from `0x3750E5aa1F9361234F01a97d0D3B23561191B3fD` on X Layer. Check is pointed at the live circuit and contracts. No further authorization transaction is required: `PlotPassCertificate.mint` / `mintTo` are not restricted to the owner, so the escrow can call `mintTo` and the Check panel can call `mint` directly.
+
+| What | Address or transaction |
+| --- | --- |
+| Processor / circuits, circuitId 12 | [`0x39E44DbA62811E87fDe122CA4d6c082568a384D0`](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) |
+| PlotPassCertificate | [`0x9a3B0C0d56E806a7E8422893b75E1c5b72f3a25E`](https://www.oklink.com/xlayer/address/0x9a3B0C0d56E806a7E8422893b75E1c5b72f3a25E) |
+| PlotPassEscrow | [`0x84E24DefBa3aC927D9671488eaA39508953302EA`](https://www.oklink.com/xlayer/address/0x84E24DefBa3aC927D9671488eaA39508953302EA) |
+| Mint 209 NAND (nonce 0, 08:22:01) | [`0x7c0ef648154f3088ab28a98f1bca6b2c91ba0a824fe88aee55dc1b49898f0496`](https://www.oklink.com/xlayer/tx/0x7c0ef648154f3088ab28a98f1bca6b2c91ba0a824fe88aee55dc1b49898f0496) |
+| Tape-out (nonce 1, 08:22:53) | [`0x7fa297fa722c60de2baa16abbdc52e4fd64b0e55fa92332f7a836854e63b9399`](https://www.oklink.com/xlayer/tx/0x7fa297fa722c60de2baa16abbdc52e4fd64b0e55fa92332f7a836854e63b9399) |
+| Certificate create (nonce 2, 08:23:10) | [`0x1bb2b3c485ea2d7f27d83e074e0a04076511b7a093fc8cfad18353e79d600c82`](https://www.oklink.com/xlayer/tx/0x1bb2b3c485ea2d7f27d83e074e0a04076511b7a093fc8cfad18353e79d600c82) |
+| Escrow create (nonce 3, 08:29:28) | [`0x0ead8f1fafac0572dd1e34b8dcce1d3f90ac414b191af2555d6dba2b643b1d68`](https://www.oklink.com/xlayer/tx/0x0ead8f1fafac0572dd1e34b8dcce1d3f90ac414b191af2555d6dba2b643b1d68) |
+
+Live `eval()`: Palisades `0x9201` → `0x49`. Awka `0x2f00` → `0x4b`. The rest of this file is the signing path that was used, kept for a redeploy.
+
+
 This is for Matt to sign, from a wallet he controls. Nothing in this repository holds a private key. The agent does not tape out, deploy, or spend.
 
 Open the signing page in the OKX wallet dapp browser (or any injected wallet) on X Layer (chain 196):
@@ -47,7 +64,7 @@ Live reads on X Layer, factory `0x1f09DAeFA827f02CBb40967cc91b259763760761`:
    - `XLAYER.processor`, `XLAYER.circuits`, `XLAYER.circuitId` in `js/chain.js`
    - `CFG.escrow` and `CFG.certificate` in `js/escrow.js`
 
-Until those four fields are set, Check scores with the JavaScript reference, and the “Lock a demo deposit” panel stays in **mock mode** and will not send a transaction.
+Those fields are now set in `js/chain.js` and `js/escrow.js`. Check scores with the live circuit. The lock panel sends a real transaction.
 
 ## Creating your own CPU (optional, needs BEM)
 
@@ -85,7 +102,7 @@ cd contracts && forge test
 1. Point Check at the live addresses as above and commit that config from your machine.
 2. Open Check, leave the Palisades preset selected, score it (9, High).
 3. Connect the same wallet, confirm X Layer (196).
-4. **Lock with High cap (class ≤ 2)** for a small amount (0.005 OKB is enough for the demo). Claim it. The beneficiary should receive the funds.
+4. **Lock with High cap (class ≤ 2)** for a small amount (0.002 OKB is enough). Claim it. The beneficiary should receive the funds. Leave Beneficiary blank to use your own wallet, so the release comes back to you.
 5. Lock again with **Moderate cap (class ≤ 1)**. Claim it. The depositor should be refunded.
 6. Optional: mint a certificate NFT from the same panel, or from the certificate page.
 7. Save the transaction hashes and a short screen recording. Judges need contract addresses and a demo of at most three minutes.

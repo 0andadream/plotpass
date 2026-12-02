@@ -8,11 +8,33 @@
 
 Programmable trust for real-world assets. Land due diligence still lives in off-chain reports you have to take on trust. PlotPass reads public slope, soil, rainfall and distance to water, reduces them to coarse bins, and turns them into an environmental site-risk screening score with a TapeOut circuit on X Layer. It is not a universal land-safety rating. `eval()` is a free view. Risk Escrow settles only if the class is at or under a cap — or refunds if it is not. A lending, insurance, or tokenized-land protocol can gate on the certificate. No human committee decides; the circuit runs the agreed rules against disclosed inputs. Data is fetched off-chain and disclosed with its sources.
 
-Until a circuit ID is taped out, Check uses the published JavaScript reference model and labels the result a local mock. Until the escrow is deployed, that panel stays in mock mode and does not send a transaction. The default commands do not open a wallet and do not spend. Search any city, address, or `lat, lng`; the map flies there and runs the live check.
+Check scores with a live TapeOut `eval()` on X Layer. The Risk Escrow and certificate contracts are deployed. Lock, claim, and mint on Check send a real transaction if a wallet is connected — the default commands still do not open a wallet and do not spend. Search any city, address, or `lat, lng`; the map flies there and runs the live check.
 
-This is a static tree: relative paths, vendored Leaflet, fonts and JS. It can be served from GitHub Pages or from X Layer DeWEB.
+This is a static tree: relative paths, vendored Leaflet, fonts and JS. It is served from [GitHub Pages](https://0andadream.github.io/plotpass/) and can also be hosted on X Layer DeWEB.
 
 Built during the [X Layer TapeOut Accelerate](https://web3.okx.com/xlayer/build-x-series) window (16 October 2026 through 7 December 2026, 23:59 UTC). The scoring function is the on-chain piece. Fetching and binning stay off-chain, and the certificate says so.
+
+
+## Live on X Layer
+
+Taped out and deployed on 2 December 2026 (Africa/Lagos) from `0x3750E5aa1F9361234F01a97d0D3B23561191B3fD`. Check calls `eval()` as a free view. A lock or claim on that page spends OKB.
+
+| What | Address |
+| --- | --- |
+| Processor / circuits (evalTarget), circuitId **12** | [`0x39E44DbA62811E87fDe122CA4d6c082568a384D0`](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) |
+| PlotPassCertificate | [`0x9a3B0C0d56E806a7E8422893b75E1c5b72f3a25E`](https://www.oklink.com/xlayer/address/0x9a3B0C0d56E806a7E8422893b75E1c5b72f3a25E) |
+| PlotPassEscrow | [`0x84E24DefBa3aC927D9671488eaA39508953302EA`](https://www.oklink.com/xlayer/address/0x84E24DefBa3aC927D9671488eaA39508953302EA) |
+
+Live `eval()`: Palisades `0x9201` → `0x49` (score 9, class High). Awka western ridge `0x2f00` → `0x4b` (score 11, class High).
+
+| Step | Time (Africa/Lagos) | Transaction |
+| --- | --- | --- |
+| Mint 209 NAND on TapeFun | 08:22:01 | [`0x7c0ef6…0496`](https://www.oklink.com/xlayer/tx/0x7c0ef648154f3088ab28a98f1bca6b2c91ba0a824fe88aee55dc1b49898f0496) |
+| Tape-out, circuitId 12 | 08:22:53 | [`0x7fa297…9399`](https://www.oklink.com/xlayer/tx/0x7fa297fa722c60de2baa16abbdc52e4fd64b0e55fa92332f7a836854e63b9399) |
+| Deploy PlotPassCertificate | 08:23:10 | [`0x1bb2b3…0c82`](https://www.oklink.com/xlayer/tx/0x1bb2b3c485ea2d7f27d83e074e0a04076511b7a093fc8cfad18353e79d600c82) |
+| Deploy PlotPassEscrow | 08:29:28 | [`0x0ead8f…1d68`](https://www.oklink.com/xlayer/tx/0x0ead8f1fafac0572dd1e34b8dcce1d3f90ac414b191af2555d6dba2b643b1d68) |
+
+The public site is [0andadream.github.io/plotpass](https://0andadream.github.io/plotpass/). Signing notes are in `DEPLOY.md`.
 
 ## Quickstart
 
@@ -37,18 +59,18 @@ On Check, the Pacific Palisades and Awka South presets always complete a score. 
 From a checkout:
 
 1. `python3 -m http.server 8766` and open [http://127.0.0.1:8766/](http://127.0.0.1:8766/).
-2. Confirm the hero reads **A circuit decides whether money moves, not a person**, and that the home card is still the Palisades preset: slope **12.9%**, rain **588 mm / 2025**, loam soil, **91 m** to Temescal Creek, score **9 / 17**, class High, labelled a local mock.
-3. Open Check, leave the Palisades preset selected, and press **Score this place**. Confirm class High and score 9. Soil and water may show as cached if SoilGrids or Overpass fail. The cache is a named source and a date, not a made-up bin.
+2. Confirm the hero reads **A circuit decides whether money moves, not a person**, and that the home card is still the Palisades preset: slope **12.9%**, rain **588 mm / 2025**, loam soil, **91 m** to Temescal Creek, score **9 / 17**, class High, labelled a live circuit.
+3. Open Check, leave the Palisades preset selected, and press **Score this place**. Confirm class High and score 9, labelled as an on-chain `eval()`. Soil and water may show as cached if SoilGrids or Overpass fail. The cache is a named source and a date, not a made-up bin.
 4. In the Check search box, try a city (Lagos or Kathmandu) and a pasted `lat, lng`. The map should fly there and run a live score. A junk query should say that nothing matched, not invent a point.
 5. Open the certificate. Confirm the same bins, the same score, and that fetching is described as off-chain.
 6. Switch to the **Awka western ridge** preset at `6.16792°N, 7.01680°E`. Confirm slope **17.0%** (above 15%), rain **1,662 mm / 2025**, sandy loam, water **3,542 m**, score **11 / 17**, class High, disturbed flag off.
 7. Open `cases/awka.html`. Confirm there is a live Leaflet map centred on Awka, a slope overlay, and a pin on the western-ridge preset. Clicking the pin opens the Awka preset in Check; clicking any other point opens Check at that coordinate and runs the live score. Confirm the finding, as text: **1,161 (1.85%) of 62,677** mapped buildings sit on slopes above 15% (Nwalo Chiedozie, November 2026). There is no still of the QGIS map.
-8. On Check, after a Palisades score, open **Lock a demo deposit**. Press **Lock with High cap** and **Lock with Moderate cap**. Both should run in mock mode, explain that High would pay the beneficiary and Moderate would refund, and send no transaction.
+8. On Check, after a Palisades score, look at **Lock a demo deposit**. The pill should read **On-chain**. Do **not** press Lock or Mint unless you intend to spend OKB on X Layer. The default amount is 0.002 OKB. On Palisades, a High cap would release to the beneficiary and a Moderate cap would refund the depositor.
 9. `cd contracts && forge test`. Confirm 24 tests passed, including all 512 mock `eval()` inputs, revoke, supersede, escrow binding and immutability.
 10. `node circuit/build.mjs`. Confirm 512 combinations, 0 failures, 209 NAND gates.
-11. Confirm `js/chain.js` has `XLAYER.circuits` and `XLAYER.circuitId` unset, and `js/escrow.js` has `CFG.escrow` and `CFG.certificate` unset.
+11. Confirm `js/chain.js` has `XLAYER.circuits` = `0x39E44DbA62811E87fDe122CA4d6c082568a384D0` and `XLAYER.circuitId` = `12`, and `js/escrow.js` has the live escrow and certificate addresses from the table above.
 
-Nothing in those steps signs a transaction or spends OKB.
+Steps 1–10 do not sign a transaction or spend OKB if you do not connect a wallet or press Lock, Claim, or Mint.
 
 ## The problem
 
@@ -90,7 +112,7 @@ flowchart TB
 | Soil | SoilGrids 0–5 cm sand, silt, clay via ISRIC WMS GetMap (GeoTIFF), with GetFeatureInfo and REST as fallbacks; nearest cell is labelled when the pin is empty | `js/data.js` |
 | Water | OpenStreetMap Overpass, raced across mirrors; Natural Earth 1:50m coastline / rivers / lakes as a labelled coarse fallback | `js/data.js` |
 | Reference model | The same function as the netlist, all 512 inputs | `js/circuit.js`, `circuit/build.mjs` |
-| Chain client | Read-only `eval(uint256,bytes)` on X Layer. Mock until a circuit ID exists | `js/chain.js` |
+| Chain client | Read-only `eval(uint256,bytes)` on X Layer against circuit 12 | `js/chain.js` |
 | Risk escrow | Lock native OKB or an ERC-20 against packed bins, a max class, plotId and sourcesHash; `claim()` reads `eval()` | `contracts/src/PlotPassEscrow.sol`, `js/escrow.js` |
 | Certificate NFT | ERC-721 that stores circuit ID and version, bins, score, class, plotId, lat/lng E6, sourcesHash, assessedAt; issuer can revoke or supersede; `verify(tokenId)` | `contracts/src/PlotPassCertificate.sol` |
 | Check and certificate | Map, meters, presets, printable sheet, demo deposit panel | `check.html`, `certificate.html` |
@@ -143,9 +165,9 @@ The Palisades preset packs to `0x9201`. The Awka western-ridge preset packs to `
 
 `js/chain.js` knows the X Layer (chain 196) view call `eval(uint256,bytes) returns (bytes)`, selector `0x934d06ea`, and will issue a read-only `eth_call` against `https://rpc.xlayer.tech` or `https://xlayerrpc.okx.com` once `XLAYER.circuits` and `XLAYER.circuitId` are set. Bits are packed LSB-first in each byte, matching the TapeOut convention.
 
-Those two fields are unset. Until a netlist is taped out and a circuit ID is written in, Check scores with the JavaScript reference and labels the result a local mock. A later on-chain score that disagrees with the reference is reported as a mismatch. The default path never calls `tapeout()`, never asks for a signature, and never sends OKB.
+`js/chain.js` points at TapeFun `0x39E44DbA62811E87fDe122CA4d6c082568a384D0`, circuitId 12. Check issues a read-only `eth_call` for `eval()`. If the chain result disagrees with the JavaScript reference, the page reports a mismatch. The default path never calls `tapeout()` and never sends OKB unless you connect a wallet and press Lock, Claim, or Mint.
 
-The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761`. Live `TAPEOUT_FEE()` on 2 December 2026 was 0.0013 OKB exactly, plus a 0.00066 OKB native protocol fee to mint NAND on older public processors. Those fees are not paid from this repo. You do not need to own a processor to tape out. Creating a new CPU now costs 0.1 BEM, which this repo also does not buy or approve. A shared processor is not assumed; the signing page lists public CPUs as an explicit choice.
+The factory address in the client is `0x1f09DAeFA827f02CBb40967cc91b259763760761`. Live `TAPEOUT_FEE()` on 2 December 2026 was 0.0013 OKB exactly, plus a 0.00066 OKB native protocol fee to mint NAND on older public processors. Those fees are already paid. You did not need to own a processor to tape out. Creating a new CPU still costs 0.1 BEM, which this repo does not buy or approve.
 
 ## Risk escrow
 
@@ -159,7 +181,7 @@ Foundry tests in `contracts/test` use a `MockProcessor` that mirrors `js/circuit
 cd contracts && forge test
 ```
 
-The Check and Certificate pages have a **Lock a demo deposit** panel: injected EIP-1193 wallet, add or switch to X Layer (196), High cap and Moderate cap buttons, then claim or mint. Until `CFG.escrow` and `CFG.certificate` in `js/escrow.js` are set, the panel is clearly labelled mock mode and does not send a transaction.
+The Check and Certificate pages have a **Lock a demo deposit** panel: injected EIP-1193 wallet, add or switch to X Layer (196), High cap and Moderate cap buttons, then claim or mint. The panel is live. Connecting a wallet and pressing Lock, Claim, or Mint sends a real transaction. The default amount is 0.002 OKB.
 
 Step-by-step tape-out and deploy notes, for Matt to sign from his own wallet, are in `DEPLOY.md`. The signing page is [`deploy.html`](https://0andadream.github.io/plotpass/deploy.html) (GitHub Pages, not linked from the public nav).
 
@@ -174,7 +196,7 @@ node circuit/build.mjs
 
 No install step. Map tiles come from OpenStreetMap at runtime and are off-chain. They are disclosed in the map attribution and in the disclaimer.
 
-To point Check at a live circuit later, set `processor`, `circuits`, and `circuitId` in `js/chain.js`, and the escrow / certificate addresses in `js/escrow.js`. Leave them unset if you do not have them. See `DEPLOY.md` and `deploy.html`.
+Live addresses are already set in `js/chain.js` and `js/escrow.js`. See `DEPLOY.md` if you need to redeploy.
 
 ## Project layout
 
@@ -186,9 +208,9 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 | `method.html`, `disclaimer.html` | Method and disclaimer |
 | `js/data.js` | Live fetches, bins, and the 2026-12-01 preset cache |
 | `js/circuit.js` | Reference model and LSB-first packing |
-| `js/chain.js` | Read-only `eval()` client and the mock fallback |
+| `js/chain.js` | Read-only `eval()` client for circuit 12, with a reference fallback |
 | `js/plotid.js` | Keccak-256, plotId from lat/lng E6 or a parcel ref, sourcesHash of the disclosed JSON |
-| `js/escrow.js` | Wallet panel for lock, claim, and mint; mock until addresses are set |
+| `js/escrow.js` | Wallet panel for live lock, claim, and mint |
 | `js/geocode.js` | Worldwide place search: Open-Meteo, Nominatim fallback, `lat, lng` paste |
 | `js/awka-map.js` | Live Awka case map, GLO-30 slope overlay, western-ridge pin |
 | `contracts/` | PlotPassEscrow, PlotPassCertificate, Foundry tests, and the deploy script |
@@ -207,7 +229,7 @@ To point Check at a live circuit later, set `processor`, `circuits`, and `circui
 - SoilGrids REST is often slow or empty. Live soil uses ISRIC WMS GetMap GeoTIFF first, then GetFeatureInfo and REST, and labels the distance when the nearest cell is not the pin. Overpass is often over capacity; mirrors are raced, and a bundled Natural Earth 1:50m layer is used only as a labelled coarse fallback. Preset water distances were measured from OSM way geometry in official map extracts.
 - The disturbed / burn-scar flag is a manual toggle, not an official burn perimeter.
 - Rainfall is one calendar year (2025), not a design storm or a climate projection. Rain and water bin edges are provisional.
-- Until a circuit is taped out, scores come from the JavaScript reference model, not from `eval()`. The escrow and certificate contracts are tested locally and are not deployed from this repo.
+- Check scores with the live TapeOut `eval()`. If that view fails, the page falls back to the JavaScript reference and labels the result a local mock. Lock, claim, and mint on Check spend OKB.
 - The Awka slope overlay is a cached Copernicus GLO-30 raster recolored to PlotPass bins. It is not the live 90 m Check method, and it is not the published QGIS map. A click still scores through Open-Meteo 90 m.
 - OSM map tiles, and any live API call, are off-chain even when the scoring function later lives on X Layer. A DeWEB or GitHub Pages host does not make the inputs on-chain.
 - Untagged water in OSM is a gap. A successful query that finds no water within the search radius is shown as missing, not as "far from water," unless a measured distance was cached for that preset.

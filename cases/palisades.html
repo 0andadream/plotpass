@@ -33,7 +33,7 @@
       <p>Distance to water was measured on an OpenStreetMap extract: <strong>91 m</strong> to Temescal Creek (way 1294884437, tagged as an intermittent stream in a culvert). That is bin 2 (50–150 m).</p>
       <p>A finer DEM can read much steeper slopes on the same ridge. PlotPass does not substitute that number in the live Check, because the certificate has to be reproducible from the same 90 m method. If a live API fails, Check falls back to these cached values and says so.</p>
       <h2>Scoring</h2>
-      <p>With slope 2, rain 0, soil 1, water 2, and the burn flag on, the function is <code>2×2 + 0 + 1 + 2 + 2 = 9</code>, class High. Until a circuit is taped out, that result comes from the published JavaScript reference model, not an on-chain <code>eval()</code>.</p>
+      <p>With slope 2, rain 0, soil 1, water 2, and the burn flag on, the function is <code>2×2 + 0 + 1 + 2 + 2 = 9</code>, class High. The same bins on the live TapeOut circuit return <code>0x49</code> (score 9, class High).</p>
       <p><a href="../check.html">Open this point in Check</a> · <a href="awka.html">Awka South case</a></p>
     </div>
   </div>

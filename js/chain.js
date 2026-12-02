@@ -1,6 +1,5 @@
 /* Read-only TapeOut eval() on X Layer. No wallet, no spend.
-   ABI and addresses from TapeKit / Cerebr TAPEOUT.md / explorer notes.
-   Until Matt tapes out plotpass-score.blif, eval() uses the JS reference model. */
+   Live circuit: TapeFun processor, circuitId 12. Falls back to the JS reference if eval() fails. */
 (function (global) {
   const XLAYER = {
     chainId: 196,
@@ -9,10 +8,9 @@
     /* Factory; tapeout() and eval() live on a processor (ERC-1155) or its circuits contract. */
     factory: "0x1f09DAeFA827f02CBb40967cc91b259763760761",
     containerOpener: "0x536adD8F30f03b69f6fbF29d425A816A0dC50106",
-    /* Filled after tape-out. Processor + circuits + circuitId must all be set. */
-    processor: null,
-    circuits: null,
-    circuitId: null
+    processor: "0x39E44DbA62811E87fDe122CA4d6c082568a384D0",
+    circuits: "0x39E44DbA62811E87fDe122CA4d6c082568a384D0",
+    circuitId: 12
   };
 
   const ABI = {

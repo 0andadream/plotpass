@@ -29,7 +29,7 @@
         <li>Rainfall is one calendar year, not a design storm or climate projection.</li>
         <li>SoilGrids, OpenStreetMap and the Natural Earth 1:50m water layer can be missing, outdated, coarse, or wrong at a given point. A coarse fallback is labelled as coarse; a missing source is never filled in as a quiet low value.</li>
         <li>The disturbed / burn-scar flag is a manual toggle, not an official burn perimeter.</li>
-        <li>Until a circuit is taped out, scores are computed by a local reference model that matches the published netlist, not by an on-chain <code>eval()</code>.</li>
+        <li>Check scores with a live TapeOut <code>eval()</code> on X Layer. If that view fails, the page falls back to the published JavaScript reference model and labels the result a local mock.</li>
         <li>A missing data source is shown as missing. It is never filled in as “low risk.”</li>
       </ul>
       <p>OSM map tiles, fonts, and scripts that ship with this site are off-chain even if the scoring function later lives on X Layer. A DeWEB or GitHub Pages host does not make the inputs on-chain.</p>

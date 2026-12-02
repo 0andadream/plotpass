@@ -1,6 +1,5 @@
 /* PlotPass Risk Escrow UI.
-   Injected EIP-1193 wallet, X Layer (196). Until escrow and certificate
-   addresses are set, every action stays in mock mode and no transaction is sent. */
+   Injected EIP-1193 wallet, X Layer (196). Addresses are live; lock, claim and mint send real transactions. */
 (function (global) {
   const CLASS_LABEL = ["Low", "Moderate", "High", "Severe"];
   const CFG = {
@@ -10,10 +9,9 @@
     rpcUrls: ["https://rpc.xlayer.tech", "https://xlayerrpc.okx.com"],
     blockExplorerUrls: ["https://www.oklink.com/xlayer"],
     nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
-    /* Filled after Matt deploys. Leave null for mock mode. */
-    escrow: null,
-    certificate: null,
-    defaultAmountOkb: "0.01",
+    escrow: "0x84E24DefBa3aC927D9671488eaA39508953302EA",
+    certificate: "0x9a3B0C0d56E806a7E8422893b75E1c5b72f3a25E",
+    defaultAmountOkb: "0.002",
     defaultDays: 7
   };
 
@@ -33,7 +31,10 @@
   };
 
   function $(id) { return document.getElementById(id); }
-  function eth() { return global.ethereum; }
+  const LOCKED_TOPIC = "0x162af536f661cc98c86c90f8ab3c01a6e9f28f15d612547b78aa3df3bada15be";
+  const EXPLORER = "https://www.oklink.com/xlayer";
+
+  function eth() { return global.okxwallet || global.ethereum; }
   function configured() { return !!(CFG.escrow && CFG.certificate); }
 
   function pad32(hex) {
@@ -245,6 +246,7 @@
     const deadline = Math.floor(Date.now() / 1000) + CFG.defaultDays * 86400;
     const ben = beneficiaryOf();
     const data = encLock(ben, ctx.packedHex, maxClass, deadline, "0x0000000000000000000000000000000000000000", 0, ctx.plotId, ctx.sourcesHash);
+    showResult("Confirm the lock in your wallet…");
     const txHash = await eth().request({
       method: "eth_sendTransaction",
       params: [{
@@ -254,10 +256,56 @@
         data: data
       }]
     });
-    showResult("Lock submitted. Transaction <code>" + txHash + "</code>. Wait for confirmation, then press Claim. " + outcomeCopy(ctx.klass, maxClass));
+    showResult("Lock submitted. Transaction <code>" + txHash + "</code>. Waiting for a receipt…");
+    const rec = await waitReceipt(txHash);
+    if (rec.status === "0x0") throw new Error("Lock transaction reverted. See " + EXPLORER + "/tx/" + txHash);
+    const id = parseLockedId(rec) || (await readNextId() - 1n);
+    if (id == null || id <= 0n) throw new Error("Lock confirmed, but the deposit id was not in the receipt. Open " + EXPLORER + "/tx/" + txHash + " and enter the id before claiming.");
+    state.lastDepositId = id.toString();
     state.lastMode = "live";
+    const idInput = $("escrow-id");
+    if (idInput) {
+      idInput.value = state.lastDepositId;
+      idInput.closest("label") && (idInput.closest("label").hidden = false);
+    }
     const claimBtn = $("btn-escrow-claim");
     if (claimBtn) claimBtn.hidden = false;
+    showResult(
+      "Locked deposit <strong>#" + state.lastDepositId + "</strong> (" +
+      ($("escrow-amt") && $("escrow-amt").value || CFG.defaultAmountOkb) + " OKB). " +
+      "Transaction <a href=\"" + EXPLORER + "/tx/" + txHash + "\" target=\"_blank\" rel=\"noopener\"><code>" + txHash + "</code></a>. " +
+      outcomeCopy(ctx.klass, maxClass) + " Press Claim when you are ready."
+    );
+  }
+
+  async function waitReceipt(hash) {
+    const e = eth();
+    for (let i = 0; i < 80; i++) {
+      const rec = await e.request({ method: "eth_getTransactionReceipt", params: [hash] });
+      if (rec && rec.blockNumber) return rec;
+      await new Promise(function (r) { setTimeout(r, 1500); });
+    }
+    throw new Error("Timed out waiting for " + hash);
+  }
+  function parseLockedId(rec) {
+    const logs = rec.logs || [];
+    const want = CFG.escrow.toLowerCase();
+    for (let i = 0; i < logs.length; i++) {
+      const lg = logs[i];
+      const topics = lg.topics || [];
+      if (topics[0] === LOCKED_TOPIC && (!lg.address || lg.address.toLowerCase() === want) && topics[1]) {
+        return BigInt(topics[1]);
+      }
+    }
+    return null;
+  }
+  async function readNextId() {
+    const e = eth();
+    const raw = await e.request({
+      method: "eth_call",
+      params: [{ to: CFG.escrow, data: "0x61b8ce8c" }, "latest"]
+    });
+    return BigInt(raw);
   }
 
   async function lock(maxClass) {
@@ -283,14 +331,18 @@
 
   async function liveClaim() {
     if (!state.account) await connect();
-    const idStr = $("escrow-id") && $("escrow-id").value.trim();
-    if (!idStr) throw new Error("Enter the deposit id from the lock receipt.");
+    const idStr = (($("escrow-id") && $("escrow-id").value.trim()) || state.lastDepositId || "").toString();
+    if (!idStr) throw new Error("No deposit id yet. Lock first, or enter the id from the lock receipt.");
     const data = encClaim(idStr);
+    showResult("Confirm the claim in your wallet…");
     const txHash = await eth().request({
       method: "eth_sendTransaction",
       params: [{ from: state.account, to: CFG.escrow, data: data }]
     });
-    showResult("Claim submitted. Transaction <code>" + txHash + "</code>.");
+    showResult("Claim submitted for deposit #" + idStr + ". Transaction <a href=\"" + EXPLORER + "/tx/" + txHash + "\" target=\"_blank\" rel=\"noopener\"><code>" + txHash + "</code></a>. Waiting for a receipt…");
+    const rec = await waitReceipt(txHash);
+    if (rec.status === "0x0") throw new Error("Claim transaction reverted. See " + EXPLORER + "/tx/" + txHash);
+    showResult("Claim confirmed for deposit #" + idStr + ". Transaction <a href=\"" + EXPLORER + "/tx/" + txHash + "\" target=\"_blank\" rel=\"noopener\"><code>" + txHash + "</code></a>.");
   }
 
   async function claim() {
@@ -316,11 +368,15 @@
     const ctx = requireContext();
     if (!state.account) await connect();
     const data = encMint(ctx.packedHex, ctx.plotId, ctx.latE6, ctx.lngE6, ctx.sourcesHash, ctx.circuitVersion || "plotpass-score.v1");
+    showResult("Confirm the certificate mint in your wallet…");
     const txHash = await eth().request({
       method: "eth_sendTransaction",
       params: [{ from: state.account, to: CFG.certificate, data: data }]
     });
-    showResult("Mint submitted. Transaction <code>" + txHash + "</code>.");
+    showResult("Mint submitted. Transaction <a href=\"" + EXPLORER + "/tx/" + txHash + "\" target=\"_blank\" rel=\"noopener\"><code>" + txHash + "</code></a>. Waiting for a receipt…");
+    const rec = await waitReceipt(txHash);
+    if (rec.status === "0x0") throw new Error("Mint transaction reverted. See " + EXPLORER + "/tx/" + txHash);
+    showResult("Certificate minted. Transaction <a href=\"" + EXPLORER + "/tx/" + txHash + "\" target=\"_blank\" rel=\"noopener\"><code>" + txHash + "</code></a>.");
   }
 
   async function mint() {

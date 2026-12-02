@@ -66,14 +66,17 @@
           <span class="addr" id="escrow-wallet"></span>
         </div>
         <div class="coord-row">
-          <label>Amount (OKB) <input id="escrow-amt" type="text" inputmode="decimal" value="0.01"></label>
+          <label>Amount (OKB) <input id="escrow-amt" type="text" inputmode="decimal" value="0.002"></label>
           <label>Beneficiary <input id="escrow-ben" type="text" placeholder="0x… or this wallet"></label>
         </div>
         <div class="check-tools">
           <button type="button" class="btn-sm" id="btn-lock-high">Lock with High cap (class ≤ 2)</button>
           <button type="button" class="btn-sm" id="btn-lock-mod">Lock with Moderate cap (class ≤ 1)</button>
         </div>
-        <p class="place-note">On the Palisades preset (class High), a High cap should release to the beneficiary and a Moderate cap should refund the depositor — once a circuit is live. Until escrow and certificate addresses are set, this panel stays in mock mode and does not send a transaction.</p>
+        <p class="place-note">This panel is live on X Layer. Lock, claim, and mint send a real transaction — use a small amount (0.002 OKB is enough). On the Palisades preset (class High), a High cap (class ≤ 2) releases to the beneficiary, and a Moderate cap (class ≤ 1) refunds the depositor. Leave Beneficiary blank to use your connected wallet (the High-cap release then comes back to you).</p>
+        <div class="coord-row">
+          <label hidden>Deposit id <input id="escrow-id" type="text" inputmode="numeric" autocomplete="off" placeholder="from the lock receipt"></label>
+        </div>
         <div class="check-tools">
           <button type="button" class="btn-sm" id="btn-escrow-claim" hidden>Claim</button>
           <button type="button" class="btn-sm" id="btn-escrow-mint">Mint a certificate NFT (demo)</button>
