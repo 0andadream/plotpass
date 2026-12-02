@@ -98,7 +98,7 @@ flowchart TB
     Bins --> Ref["js/circuit.js reference model"]
     Ref --> Cert["Certificate"]
     BLIF["circuit/plotpass-score.blif"] --> Canvas["deploy.html or tapeout.net"]
-    Canvas --> Eval["X Layer eval, once a circuit ID exists"]
+    Canvas --> Eval["X Layer eval, circuit 12"]
     Bins --> Eval
     Eval --> Cert
     Eval --> Escrow["PlotPassEscrow claim"]
