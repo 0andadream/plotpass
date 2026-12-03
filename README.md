@@ -12,7 +12,7 @@ Programmable trust for real-world assets. Land due diligence still lives in off-
 
 Check scores with a live TapeOut `eval()` on X Layer. The Risk Escrow and certificate contracts are deployed. Lock, claim, and mint on Check send a real transaction if a wallet is connected — the default commands still do not open a wallet and do not spend. Search any city, address, or `lat, lng`; the map flies there and runs the live check.
 
-This is a static tree: relative paths, vendored Leaflet, fonts and JS. It is served from [GitHub Pages](https://0andadream.github.io/plotpass/) and can also be hosted on X Layer DeWEB.
+This is a static tree: relative paths, vendored Leaflet, fonts and JS. It is served live at [plotpass.up.railway.app](https://plotpass.up.railway.app/) and also from [GitHub Pages](https://0andadream.github.io/plotpass/). It can also be hosted on X Layer DeWEB.
 
 Built during the [X Layer TapeOut Accelerate](https://web3.okx.com/xlayer/build-x-series) window (16 October 2026 through 7 December 2026, 23:59 UTC). The scoring function is the on-chain piece. Fetching and binning stay off-chain, and the certificate says so.
 
@@ -36,7 +36,7 @@ Live `eval()`: Palisades `0x9201` → `0x49` (score 9, class High). Awka western
 | Deploy PlotPassCertificate | 08:23:10 | [`0x1bb2b3…0c82`](https://www.oklink.com/xlayer/tx/0x1bb2b3c485ea2d7f27d83e074e0a04076511b7a093fc8cfad18353e79d600c82) |
 | Deploy PlotPassEscrow | 08:29:28 | [`0x0ead8f…1d68`](https://www.oklink.com/xlayer/tx/0x0ead8f1fafac0572dd1e34b8dcce1d3f90ac414b191af2555d6dba2b643b1d68) |
 
-The public site is [0andadream.github.io/plotpass](https://0andadream.github.io/plotpass/). Signing notes are in `DEPLOY.md`.
+The public site is [plotpass.up.railway.app](https://plotpass.up.railway.app/) (also [0andadream.github.io/plotpass](https://0andadream.github.io/plotpass/)). Signing notes are in `DEPLOY.md`.
 
 
 ## Live demo transactions
