@@ -55,6 +55,20 @@ Broadcast on 2 December 2026 (Africa/Lagos) from the demo wallet [`0xD4f394B9296
 
 `plotId` Palisades `0xef7b6eb547b76186881d06c611f39e8c015a6344dcfbb3f2eadb183cbdec0858`. Awka `0x94f5dd6b54c2d9688e3f4c281bbc0d54349d2f757d73da0e57ad289e761b5847`.
 
+## Live demo transactions (via the app UI)
+
+These were signed through the Check page itself, not a script calling the contracts. The page ran in headless Chrome at 1920×1080. An injected EIP-1193 wallet (`window.ethereum` / `window.okxwallet`) showed a generic "Confirm transaction" popup, and the cursor pressed Confirm. The key stayed in the Node process and never entered the page. Wallet [`0xD4f3…d873`](https://www.oklink.com/xlayer/address/0xD4f394B9296f1904A4dccceBF50ae4083398d873). Plot: Awka western-ridge preset, live bins `0x2f00`, score 11, class High. Each lock was 0.002 OKB. Broadcast on 2 December 2026 (Africa/Lagos). The screen recording of this run is the footage used in the demo video.
+
+| Step in the UI | Time (Africa/Lagos) | Result | Transaction |
+| --- | --- | --- | --- |
+| Lock with High cap (deposit 6) | 09:47:50 | Locked | [`0x2f846a…af41`](https://www.oklink.com/xlayer/tx/0x2f846a27b0362063f243f351ff35d5a787d2319cb9fa21653fbcc1981ffdaf41) |
+| Claim | 09:48:00 | Released (class 2 ≤ cap 2) | [`0x0549aa…706a`](https://www.oklink.com/xlayer/tx/0x0549aa8205f073154c1af04ea6a9f2d2cec48b46cf513fdc263031dc5471706a) |
+| Lock with Moderate cap (deposit 7) | 09:48:09 | Locked | [`0x3eb61c…8626`](https://www.oklink.com/xlayer/tx/0x3eb61c7def2f3a9c3d5b03e521d3ef868d18023e9e24da6ed4e24e23ce238626) |
+| Claim | 09:48:18 | Refunded (class 2 > cap 1) | [`0x9ee6b3…f7d0`](https://www.oklink.com/xlayer/tx/0x9ee6b3409ebf1573fc5192319e559692d528429d41694399b083d126cc99f7d0) |
+| Mint certificate NFT (tokenId 3) | 09:48:28 | `verify(3)` valid | [`0x5a7fa3…835a`](https://www.oklink.com/xlayer/tx/0x5a7fa3c091b523a396f98b72040898e76a813bb62d614d97701378944047835a) |
+
+An earlier run of the same UI flow at 09:41–09:42 (deposits 4 and 5, tokenId 2) also succeeded: [`0x3223cf…8d15`](https://www.oklink.com/xlayer/tx/0x3223cf57b7ea559395f28a334d98a66c260bcda7e4a36eaf27ad06b34d958d15), [`0xb96e27…660d`](https://www.oklink.com/xlayer/tx/0xb96e273d6d9ac16dd8f506e6a9c788fe6e3d48b209cc1d598f0055bba805660d), [`0x72bfe1…bffd`](https://www.oklink.com/xlayer/tx/0x72bfe1cf80cd7bd2c19dc95c23367f3d385242046f71c87af092f917d908bffd), [`0x9029b8…fe2b`](https://www.oklink.com/xlayer/tx/0x9029b81cf4f3e063c930b00a8e418e2cb153b7ec8e6613f48d3286c18b6afe2b), [`0xc20e43…a0da`](https://www.oklink.com/xlayer/tx/0xc20e43d6f81cdd922157ab1201d29aa722df77d3515408d03e2567c73016a0da). That recording was not used, because the Carto streets tiles in it showed an API-key watermark (fixed in `f8c9f1e`).
+
 ## Quickstart
 
 Python 3 for the site. Node.js only if you want to rebuild and test the circuit.
